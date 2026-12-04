@@ -86,17 +86,17 @@ window.KONTEN_BAWAAN = {
       "alamat": "https://forms.gle/MLRRTcoCkZ9Mc31AA", "kunci": "arsip perjadin perjalanan dinas formulir form lama versi 1" }
   ],
   "banner": {
-    "koleksi": "2026-12-kaltim",
+    "koleksi": "2026-12-lukisan",
     "menit": 360,
     "siang": [
-      {"tampil": true, "berkas": "banner-kilang-sore.jpg", "posisi": 50, "uraian": "Kilang minyak di seberang Teluk Balikpapan saat matahari terbenam, dengan perahu nelayan di laut yang tenang"},
-      {"tampil": true, "berkas": "banner-speedboat-pagi.jpg", "posisi": 60, "uraian": "Speedboat penyeberangan Balikpapan ke Penajam melaju di teluk pada pagi hari, dengan dermaga kayu di kiri"},
-      {"tampil": true, "berkas": "banner-mangrove-pagi.jpg", "posisi": 55, "uraian": "Jembatan kayu berkelok di tengah hutan bakau Balikpapan pada pagi hari yang berkabut"}
+      {"tampil": true, "berkas": "banner-kilang-sore.jpg", "posisi": 62, "uraian": "Lukisan cat minyak kilang minyak di seberang Teluk Balikpapan saat senja, dengan perahu nelayan dan kapal tanker di laut yang tenang"},
+      {"tampil": true, "berkas": "banner-speedboat-pagi.jpg", "posisi": 55, "uraian": "Lukisan cat minyak speedboat penyeberangan Balikpapan ke Penajam yang melaju di teluk pada pagi hari, dengan dermaga kayu di kiri"},
+      {"tampil": true, "berkas": "banner-mangrove-pagi.jpg", "posisi": 50, "uraian": "Lukisan cat minyak jembatan kayu berkelok di tengah hutan bakau Balikpapan pada pagi yang berkabut, dengan bekantan di dahan"}
     ],
     "malam": [
-      {"tampil": true, "berkas": "banner-kilang-malam.jpg", "posisi": 45, "uraian": "Kilang minyak di seberang Teluk Balikpapan pada malam hari, lampunya terpantul di air, dengan kapal-kapal berlabuh di depan"},
-      {"tampil": true, "berkas": "banner-speedboat-malam.jpg", "posisi": 60, "uraian": "Speedboat penyeberangan Balikpapan ke Penajam melaju di teluk pada malam hari, dengan dermaga berlampu di kiri"},
-      {"tampil": true, "berkas": "banner-mangrove-malam.jpg", "posisi": 50, "uraian": "Jembatan kayu berlampu di tengah hutan bakau Balikpapan pada malam hari, diterangi cahaya bulan"}
+      {"tampil": true, "berkas": "banner-kilang-malam.jpg", "posisi": 62, "uraian": "Lukisan cat minyak kilang minyak di seberang Teluk Balikpapan pada malam hari, lampunya terpantul di air, dengan perahu nelayan dan kapal tanker"},
+      {"tampil": true, "berkas": "banner-speedboat-malam.jpg", "posisi": 55, "uraian": "Lukisan cat minyak speedboat penyeberangan Balikpapan ke Penajam yang melaju di teluk pada malam berbulan sabit, dengan dermaga berlampu di kiri"},
+      {"tampil": true, "berkas": "banner-mangrove-malam.jpg", "posisi": 50, "uraian": "Lukisan cat minyak jembatan kayu berkelok di tengah hutan bakau Balikpapan pada malam hari, diterangi lentera dan bulan sabit"}
     ]
   }
 };
