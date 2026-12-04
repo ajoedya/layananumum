@@ -1,0 +1,48 @@
+/* Aksen malam tahun baru di panel biru beranda, berdampingan dengan aksen Natal (natal.css).
+   Diatur oleh tahunbaru.js lewat kelas di <html>: tahunbaru-kembangApi, tahunbaru-konfeti, tahunbaru-angka,
+   tahunbaru-hitung. Nama kelas lapisan (tb-...) jangan dipakai di <html>.
+   Semua lapisan hanya hiasan: tidak bisa diklik dan disembunyikan dari pembaca layar. */
+
+/* Kanvas kembang api dan konfeti: di antara foto banner dan teks panel, seperti salju Natal. */
+.tb-kembang-api, .tb-konfeti { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
+
+/* Angka tahun baru berkilau di langit foto, di ruang kosong antara menu dan keterangan panel,
+   dengan bintang kecil yang berkedip. */
+.tb-angka { position: absolute; left: 0; right: 0; bottom: 104px; z-index: -1; display: flex; justify-content: flex-end; padding-right: 30px; pointer-events: none; }
+.tb-angka span {
+  font: 800 64px/1 var(--huruf-judul, "Public Sans", sans-serif); letter-spacing: .06em; color: transparent;
+  -webkit-text-stroke: 1.5px rgba(255, 210, 122, .85);
+  background: linear-gradient(100deg, rgba(255,210,122,0) 35%, rgba(255,233,184,.9) 50%, rgba(255,210,122,0) 65%) 0 0 / 300% 100% no-repeat;
+  -webkit-background-clip: text; background-clip: text;
+  filter: drop-shadow(0 0 10px rgba(255, 210, 122, .45));
+  animation: tb-kilau 4.5s ease-in-out infinite;
+}
+.tb-angka i { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #fff3d6; box-shadow: 0 0 6px #ffd27a; animation: tb-kedip 2.4s ease-in-out infinite; }
+.tb-angka i:nth-of-type(1) { left: 14%; top: -18px; }
+.tb-angka i:nth-of-type(2) { left: 26%; top: 70px; animation-delay: -.6s; }
+.tb-angka i:nth-of-type(3) { left: 38%; top: -34px; animation-delay: -1.2s; }
+.tb-angka i:nth-of-type(4) { left: 62%; top: -26px; animation-delay: -.3s; }
+.tb-angka i:nth-of-type(5) { left: 74%; top: 82px; animation-delay: -1.8s; }
+.tb-angka i:nth-of-type(6) { left: 86%; top: -8px; animation-delay: -.9s; }
+.tb-angka i:nth-of-type(7) { left: 50%; top: -48px; animation-delay: -1.5s; }
+.tb-angka i:nth-of-type(8) { left: 8%; top: 56px; animation-delay: -2.1s; }
+@keyframes tb-kilau { 0% { background-position: 100% 0; } 60%, 100% { background-position: 0 0; } }
+@keyframes tb-kedip { 0%, 100% { opacity: .2; transform: scale(.6); } 50% { opacity: 1; transform: scale(1.2); } }
+@media (max-width: 920px) {
+  .tb-angka { bottom: 12px; padding-right: 18px; }
+  .tb-angka span { font-size: 34px; -webkit-text-stroke-width: 1px; }
+  .tb-angka i { display: none; }
+}
+
+/* Lencana hitung mundur di bawah judul panel. */
+.tb-hitung {
+  align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; margin: 0;
+  padding: 5px 12px 5px 8px; border: 1px solid rgba(255,210,122,.45); border-radius: 999px;
+  background: rgba(255,255,255,.06); color: var(--emas-terang, #ffd27a); font-size: 13px; font-weight: 600;
+}
+.tb-hitung svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tb-angka span, .tb-angka i { animation: none; }
+  .tb-angka span { background-position: 50% 0; }
+}
