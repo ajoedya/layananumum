@@ -787,6 +787,12 @@ input[type=checkbox], input[type=radio] { accent-color: var(--biru-tua); }
   font-weight: 500;
 }
 .daftar .rinci { font-size: 14px; color: var(--tinta-lembut); white-space: nowrap; }
+/* Di layar sempit nama berkas mendapat satu baris penuh, ukuran dan tombolnya turun ke baris kedua,
+   supaya nama tetap terbaca dan tombol tidak terdorong keluar layar. */
+@media (max-width: 560px) {
+  .daftar li { flex-wrap: wrap; gap: 8px 12px; padding: 12px 14px; }
+  .daftar .nama { flex: 1 1 calc(100% - 48px); min-width: 0; }
+}
 
 /* ---------- Kaki halaman, sama dengan kaki beranda ---------- */
 footer {

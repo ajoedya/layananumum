@@ -3,7 +3,6 @@
 (function () {
 "use strict";
 const $ = id => document.getElementById(id);
-const te = new TextEncoder();
 let ocrWorkerPromise = null;
 
 function pesan(teks, jenis) {
@@ -111,33 +110,9 @@ function xml(s) {
     .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
     .replace(/"/g,"&quot;").replace(/'/g,"&apos;");
 }
-// Buat ZIP standar (metode store) agar XLSX mandiri tanpa dependensi jaringan.
-const crcTab = (() => {
-  const t=new Uint32Array(256);
-  for(let i=0;i<256;i++){let c=i;for(let j=0;j<8;j++)c=c&1?0xedb88320^(c>>>1):c>>>1;t[i]=c>>>0;}
-  return t;
-})();
-function crc32(data) {let c=0xffffffff;for(const b of data)c=crcTab[(c^b)&255]^(c>>>8);return (c^0xffffffff)>>>0;}
+// XLSX adalah ZIP biasa; penyusunnya dipakai bersama (Bersama.zip) agar mandiri tanpa dependensi jaringan.
 function zip(entries) {
-  let chunks=[], central=[], offset=0;
-  function pack(n, size, v) { const a=new Uint8Array(size);new DataView(a.buffer)["setUint"+(size*8)](0,v,true);return a; }
-  for(const [name, raw] of entries) {
-    const fn=te.encode(name), body=typeof raw==="string"?te.encode(raw):raw;
-    const crc=crc32(body), h=new Uint8Array(30), d=new DataView(h.buffer);
-    d.setUint32(0,0x04034b50,true);d.setUint16(4,20,true);d.setUint16(6,0x800,true);
-    d.setUint32(14,crc,true);d.setUint32(18,body.length,true);d.setUint32(22,body.length,true);d.setUint16(26,fn.length,true);
-    chunks.push(h,fn,body);
-    const c=new Uint8Array(46), cd=new DataView(c.buffer);
-    cd.setUint32(0,0x02014b50,true);cd.setUint16(4,20,true);cd.setUint16(6,20,true);cd.setUint16(8,0x800,true);
-    cd.setUint32(16,crc,true);cd.setUint32(20,body.length,true);cd.setUint32(24,body.length,true);cd.setUint16(28,fn.length,true);
-    cd.setUint32(42,offset,true);central.push(c,fn);
-    offset+=h.length+fn.length+body.length;
-  }
-  const centralLength=central.reduce((s,a)=>s+a.length,0);
-  const end=new Uint8Array(22), ed=new DataView(end.buffer);
-  ed.setUint32(0,0x06054b50,true);ed.setUint16(8,entries.length,true);ed.setUint16(10,entries.length,true);
-  ed.setUint32(12,centralLength,true);ed.setUint32(16,offset,true);
-  return new Blob([...chunks,...central,end],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+  return Bersama.zip(entries, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
 }
 function kolomExcel(n) {
   let s=""; n++;

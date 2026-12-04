@@ -20,6 +20,11 @@ Semua berkas duduk sejajar pada lapisan paling atas *repository*. Tidak boleh ad
 | `pengubah-uk.html` | Pengubah ukuran kertas |
 | `kompres.html` | Pemampat ukuran berkas |
 | `kunci.html` | Pengunci dan pembuka kunci PDF berkata sandi, memakai QPDF di `pustaka/qpdf/` |
+| `rapikan-ocr.html` | Rapikan & OCR PDF: meluruskan hasil pindaian dan menambahkan lapisan teks yang bisa dicari |
+| `pdf-excel.html` | PDF ke Excel: membaca tabel dari PDF (termasuk pindaian lewat OCR) menjadi XLSX |
+| `metadata.html` | Pembersih Metadata: menghapus penulis, aplikasi pembuat, dan keterangan tersembunyi lain |
+| `alat-baru.js`, `alat-baru.css` | Alat bantu bersama untuk tiga perkakas di atas |
+| `sw.js`, `manifest.webmanifest` | Service worker untuk pemakaian offline dan berkas pemasangan aplikasi |
 | `gabung.html`, `pecah.html`, `susun.html`, `nomor.html` | Halaman pengalih ke `gabung-pecah.html`, supaya tautan lama tetap jalan |
 | `beta/` | Tempat uji coba tata letak; `beta/beta.js` mengarahkan menu ke halaman beta |
 | `tema.js` | Mode terang/gelap dan tema bawaan, dimuat paling awal di setiap halaman |
@@ -109,22 +114,11 @@ Di beranda, banner menjadi latar panel kiri yang bentuknya tegak, jadi hanya seb
 
 ## 5. Ketergantungan yang perlu diwaspadai
 
-Pustaka pdf.js, pdf-lib, fontkit, QPDF (`pustaka/qpdf/`, dipakai Kunci PDF), dan skrip Tesseract.js sudah ikut disimpan di folder `pustaka/`, sehingga fungsi utama tetap jalan walaupun jaringan kantor menyaring CDN. Tinggal dua alamat luar yang dipanggil.
+Semua pustaka (pdf.js, pdf-lib, fontkit, QPDF, Tesseract.js beserta inti mesin dan data bahasanya) dan semua huruf sudah ikut disimpan di folder `pustaka/`. Situs tidak memuat apa pun dari CDN atau Google, jadi tetap jalan walaupun jaringan kantor menyaring CDN. Satu-satunya alamat luar adalah Apps Script situs utama untuk statistik pemakaian; kalau tersaring, hanya hitungan statistiknya yang hilang.
 
-| Alamat | Kegunaan | Akibat kalau tersaring |
-|---|---|---|
-| `cdn.jsdelivr.net` | Inti mesin dan data bahasa Tesseract.js untuk OCR, serta huruf untuk Koreksi PDF | Hanya pengenalan teks hasil pindaian dan penanaman huruf yang mati |
-| `fonts.googleapis.com` | Huruf Public Sans | Hanya hurufnya berubah, fungsinya tetap jalan |
+Kalau menambah pustaka atau alamat luar baru, ingat memperbarui *Content Security Policy* di bagian `<head>` setiap halaman. Tanpa itu, peramban akan memblokir alamat baru tersebut. Saat memutakhirkan pdf.js, pertahankan opsi `isEvalSupported: false` di setiap pemanggilan `getDocument`. Bila pustaka diganti, naikkan `VERSI` di `sw.js` supaya simpanan offline lama dibuang.
 
-Kalau menambah pustaka atau alamat luar baru, ingat memperbarui *Content Security Policy* di bagian `<head>` setiap halaman. Tanpa itu, peramban akan memblokir alamat baru tersebut. Saat memutakhirkan pdf.js, pertahankan opsi `isEvalSupported: false` di setiap pemanggilan `getDocument`.
-
----|---|---|
-| `cdnjs.cloudflare.com` | Pustaka pdf.js, membaca dan menggambar PDF | Pratinjau dan deteksi nama mati total |
-| `unpkg.com` | Pustaka pdf-lib, menulis PDF | Penyimpanan hasil gagal |
-| `cdn.jsdelivr.net` | Tesseract.js untuk OCR di PDF ke Word | Hanya pengenalan teks hasil pindaian yang mati |
-| `fonts.googleapis.com` | Huruf Public Sans | Hanya hurufnya berubah, fungsinya tetap jalan |
-
-Dua yang pertama bersifat menentukan. Kalau jaringan kantormu menyaringnya, jalan keluarnya adalah membuat versi mandiri, yaitu kedua pustaka itu ikut diunggah ke *repository* sehingga tidak ada panggilan keluar sama sekali. Ukurannya bertambah sekitar satu setengah megabita, tetapi tahan terhadap penyaringan dan tetap jalan meski internet mati.
+Unduhan banyak berkas sekaligus (misalnya semua halaman menjadi JPG) memakai `Bersama.zip`, penyusun ZIP tanpa pemampatan di `bersama.js`. Pakai itu juga untuk perkakas baru, alih-alih memicu banyak unduhan beruntun yang sering diblokir peramban.
 
 ---
 

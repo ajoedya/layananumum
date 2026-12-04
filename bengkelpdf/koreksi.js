@@ -150,7 +150,7 @@ async function muat(file) {
   suntingan = []; nomorUrut = 0; terpilih = null; riwayat = []; riwayatMaju = [];
   gudangGambar.clear(); aturMode(null);
   siapkanTanam(["sans0", "serif0"]);   // diunduh di belakang layar supaya suntingan pertama cepat
-  const pesan = [namaAsli + " berhasil dimuat, " + js.numPages + " halaman."];
+  const pesan = [Bersama.lolos(namaAsli) + " berhasil dimuat, " + js.numPages + " halaman."];
   if (bisaUrai < js.numPages) pesan.push("Isi sebagian halaman tidak bisa diurai, jadi di halaman itu teks lama hanya bisa ditutup.");
   if (bertandaTangan) pesan.push("<b>Berkas ini bertanda tangan elektronik.</b> Setelah disunting, tanda tangannya tidak lagi sah.");
   Bersama.pesan("kabar", pesan.join(" "), bertandaTangan ? "gagal" : "");

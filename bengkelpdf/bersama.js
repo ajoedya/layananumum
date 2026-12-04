@@ -392,6 +392,18 @@
     })).catch(() => []);
   }
 
+  // Tabel CRC-32 untuk Bersama.zip, dibuat sekali saja.
+  const TABEL_CRC = (() => {
+    const t = new Uint32Array(256);
+    for (let i = 0; i < 256; i++) { let c = i; for (let j = 0; j < 8; j++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[i] = c >>> 0; }
+    return t;
+  })();
+  function crc32(data) {
+    let c = 0xffffffff;
+    for (let i = 0; i < data.length; i++) c = TABEL_CRC[(c ^ data[i]) & 255] ^ (c >>> 8);
+    return (c ^ 0xffffffff) >>> 0;
+  }
+
   /* ---------- Aplikasi offline ----------
      Service worker (sw.js) menyimpan halaman dan pustaka di peramban, jadi Olah PDF tetap terbuka tanpa internet
      dan bisa dipasang seperti aplikasi lewat manifest. */
@@ -480,9 +492,9 @@
       return daftar.filter((f) => f.type === "application/pdf" || /\.pdf$/i.test(f.name));
     },
 
-    // Penyaring berkas Gambar (JPG/PNG)
+    // Penyaring berkas Gambar (JPG, PNG, WebP)
     gambarSaja: function (daftar) {
-      return daftar.filter((f) => /image\/(jpeg|png)/i.test(f.type) || /\.(jpg|jpeg|png)$/i.test(f.name));
+      return daftar.filter((f) => /image\/(jpeg|png|webp)/i.test(f.type) || /\.(jpg|jpeg|png|webp)$/i.test(f.name));
     },
 
     // Menampilkan pesan status/kabar
@@ -527,6 +539,47 @@
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 10000);
+    },
+
+    // Mengunduh Blob apa pun (JPG, ZIP, XLSX) dengan nama berkas tertentu.
+    unduhBlob: function (blob, namaBerkas) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = namaBerkas;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+    },
+
+    // Menyusun ZIP standar tanpa pemampatan (metode store) dari daftar [nama, isi].
+    // Isi boleh berupa teks atau Uint8Array. Dipakai untuk unduhan banyak berkas sekaligus
+    // dan untuk XLSX, supaya tidak perlu pustaka ZIP dari luar.
+    zip: function (entri, jenis) {
+      const te = new TextEncoder();
+      const potongan = [], pusat = [];
+      let geser = 0;
+      for (const [nama, isi] of entri) {
+        const fn = te.encode(nama), badan = typeof isi === "string" ? te.encode(isi) : isi;
+        const crc = crc32(badan);
+        const h = new Uint8Array(30), d = new DataView(h.buffer);
+        d.setUint32(0, 0x04034b50, true); d.setUint16(4, 20, true); d.setUint16(6, 0x800, true);
+        d.setUint32(14, crc, true); d.setUint32(18, badan.length, true); d.setUint32(22, badan.length, true);
+        d.setUint16(26, fn.length, true);
+        potongan.push(h, fn, badan);
+        const c = new Uint8Array(46), cd = new DataView(c.buffer);
+        cd.setUint32(0, 0x02014b50, true); cd.setUint16(4, 20, true); cd.setUint16(6, 20, true); cd.setUint16(8, 0x800, true);
+        cd.setUint32(16, crc, true); cd.setUint32(20, badan.length, true); cd.setUint32(24, badan.length, true);
+        cd.setUint16(28, fn.length, true); cd.setUint32(42, geser, true);
+        pusat.push(c, fn);
+        geser += h.length + fn.length + badan.length;
+      }
+      const panjangPusat = pusat.reduce((s, a) => s + a.length, 0);
+      const akhir = new Uint8Array(22), ed = new DataView(akhir.buffer);
+      ed.setUint32(0, 0x06054b50, true); ed.setUint16(8, entri.length, true); ed.setUint16(10, entri.length, true);
+      ed.setUint32(12, panjangPusat, true); ed.setUint32(16, geser, true);
+      return new Blob(potongan.concat(pusat, [akhir]), { type: jenis || "application/zip" });
     },
 
     // Pembantu string & ukuran berkas
