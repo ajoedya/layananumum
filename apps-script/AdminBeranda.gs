@@ -432,6 +432,8 @@ var PEMBERITAHUAN_JENIS_ = { info: true, peringatan: true, penting: true };
 var PEMBERITAHUAN_POSISI_ = { "kanan-bawah": true, "kiri-bawah": true, "kanan-atas": true, "kiri-atas": true };
 var PEMBERITAHUAN_FREKUENSI_ = { sesi: true, harian: true, setiap: true };
 var PEMBERITAHUAN_HALAMAN_ = ["beranda", "perjadin", "realisasi", "olahpdf"];
+// Kode ikon kelompok yang boleh disimpan; harus sama dengan Konten.IKON_KELOMPOK di konten.js.
+var IKON_KELOMPOK_ = ["aktivitas", "dompet", "dokumen", "arsip", "kalender", "orang", "gedung", "grafik", "ceklis", "kunci-pas", "info", "kisi"];
 var PEMBERITAHUAN_PEMICU_ = { buka: true, klik: true };
 var PEMBERITAHUAN_BURAM_ = { tanpa: true, tipis: true, sedang: true, tebal: true };
 var PEMBERITAHUAN_REDUP_ = { terang: true, sedang: true, gelap: true };
@@ -478,10 +480,13 @@ function periksa_(k) {
       deskripsi: teks_(u.deskripsi, 400), keteranganAtas: teks_(u.keteranganAtas, 60), keteranganBawah: teks_(u.keteranganBawah, 160),
       kaki: teks_(u.kaki, 200),
       gerbang: { tampil: g.tampil !== false, teks: teks_(g.teks, 60), alamat: alamat_(g.alamat) },
-      detikPerInfo: Math.min(60, Math.max(3, Number(u.detikPerInfo) || 7))
+      detikPerInfo: Math.min(60, Math.max(3, Number(u.detikPerInfo) || 7)),
+      // Jumlah pengumuman yang terbuka di panel Umumin 2027; sisanya dilipat.
+      infoPanel: Math.min(6, Math.max(1, Math.round(Number(u.infoPanel)) || 3))
     },
     info: daftar_(k.info, 30).map(function (x) {
       var o = { tampil: x.tampil !== false, label: teks_(x.label, 80), judul: teks_(x.judul, 250), isi: teks_(x.isi, 800) };
+      if (x.sematkan) o.sematkan = true;
       var gb = gayaButir_(x.gaya); if (gb) o.gaya = gb;
       jadwal_(o, x);
       return o;
@@ -489,11 +494,17 @@ function periksa_(k) {
     kelompok: daftar_(k.kelompok, 30).map(function (x) {
       var id = teks_(x.id, 40).toLowerCase().replace(/[^a-z0-9-]/g, "");
       if (!id) throw new Error("Ada kelompok tanpa kode.");
-      return { id: id, nama: teks_(x.nama, 60), judulBagian: teks_(x.judulBagian, 120), arsip: !!x.arsip, tampil: x.tampil !== false };
+      var o = { id: id, nama: teks_(x.nama, 60), judulBagian: teks_(x.judulBagian, 120), arsip: !!x.arsip, tampil: x.tampil !== false };
+      // Ikon kartu kelompok Umumin 2027: hanya kode dari daftar Konten.IKON_KELOMPOK di konten.js.
+      if (IKON_KELOMPOK_.indexOf(x.ikon) >= 0) o.ikon = x.ikon;
+      return o;
     }),
     tautan: daftar_(k.tautan, 200).map(function (x) {
       var o = { tampil: x.tampil !== false, kelompok: teks_(x.kelompok, 40), judul: teks_(x.judul, 120),
                uraian: teks_(x.uraian, 300), alamat: alamat_(x.alamat), kunci: teks_(x.kunci, 400) };
+      // Umumin 2027: nama tujuan pengganti tebakan otomatis, dan tanda layanan utama.
+      var tj = teks_(x.tujuan, 40); if (tj) o.tujuan = tj;
+      if (x.utama) o.utama = true;
       var gb = gayaButir_(x.gaya); if (gb) o.gaya = gb;
       jadwal_(o, x);
       return o;
@@ -505,6 +516,8 @@ function periksa_(k) {
       // koleksi ikut disimpan; tanpa itu konten.js menganggap daftar ini milik koleksi lama dan memakai daftar bawaan.
       koleksi: teks_(b.koleksi, 40),
       menit: Math.min(240, Math.max(1, Number(b.menit) || 10)),
+      // Tinggi foto panel Umumin 2027; sama dengan Konten.TINGGI_FOTO.
+      tinggi2027: ["rendah", "sedang", "tinggi"].indexOf(b.tinggi2027) >= 0 ? b.tinggi2027 : "sedang",
       siang: daftar_(b.siang, 30).map(banner_),
       malam: daftar_(b.malam, 30).map(banner_)
     }
@@ -547,6 +560,8 @@ function gaya_(g) {
     tema: { utama: heksGaya_(t.utama), aksen: heksGaya_(t.aksen) },
     elemen: {}
   };
+  // Kepekatan kartu kaca Umumin 2027: hanya "pekat" yang disimpan, selain itu bawaan (sedang). Sama dengan Konten.KACA.
+  if (g.kaca === "pekat") hasil.kaca = "pekat";
   Object.keys(GAYA_ELEMEN_).forEach(function (id) {
     var x = g.elemen && g.elemen[id];
     if (!x || typeof x !== "object") return;

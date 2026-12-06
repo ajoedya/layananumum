@@ -1,0 +1,85 @@
+/* ============================================================
+   Umumin 2027, gaya dasar: palet navy dan emas (sama dengan beranda dan halaman turunan),
+   huruf Public Sans, komponen dasar (bilah pratinjau, kotak cari, saklar tema, pesan kosong).
+   Tata letak halaman ada di umumin.css.
+   ============================================================ */
+:root {
+  color-scheme: light;
+  --huruf: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --navy: #0f3554; --navy-2: #1b4d75; --navy-gelap: #0a2338; --rgb-navy: 15, 53, 84;
+  --emas: #e0a040; --emas-terang: #ffd27a; --emas-teks: #8a5208; --emas-muda: #fff6e1; --emas-garis: #e9d3a0;
+  --latar: #f5f8fa; --kartu: #ffffff; --tinta: #0f3554; --tinta-lembut: #4f6577; --garis: #e2e9ec; --garis-kuat: #cdd9e0;
+  --tautan: #0f4a78; --hover: #fff8e6;
+  --bayang: 0 1px 2px rgba(15, 53, 84, .05), 0 8px 24px rgba(15, 53, 84, .07);
+}
+:root[data-mode="gelap"] {
+  color-scheme: dark;
+  --latar: #0e1620; --kartu: #16212c; --tinta: #e4ecf2; --tinta-lembut: #a3b3c0; --garis: #243341; --garis-kuat: #314353;
+  --tautan: #8cc3f0; --hover: #1c2935; --emas-teks: #f0b860; --emas-muda: #241d13; --emas-garis: #5a4626;
+  --rgb-navy: 11, 32, 51;
+  --bayang: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .3);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--latar); color: var(--tinta); font: 15px/1.6 var(--huruf); -webkit-font-smoothing: antialiased; }
+/* Huruf judul bisa dipilih terpisah di tab Tampilan admin (--huruf-judul dari Konten.cssGaya). */
+h1, h2, h3 { font-family: var(--huruf-judul, var(--huruf)); }
+[hidden] { display: none !important; }
+a { color: var(--tautan); }
+:focus-visible { outline: 3px solid var(--emas); outline-offset: 2px; }
+.sr-only { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- Bilah pratinjau (hanya selama Umumin 2027 belum tayang) ---------- */
+.bilah-pratinjau { position: relative; z-index: 30; background: #0a2338; color: #fff; font-size: 14px; }
+.bilah-pratinjau div { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; padding: 4px clamp(16px, 3vw, 32px); min-height: 48px; }
+.bilah-pratinjau b { margin-right: 8px; color: var(--emas-terang); }
+.bilah-pratinjau a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 8px; color: #fff; font-weight: 700; text-decoration: none; }
+.bilah-pratinjau a:hover { background: rgba(255, 255, 255, .12); }
+.bilah-pratinjau a[aria-current="page"] { background: var(--emas-terang); color: #0f3554; }
+.bilah-pratinjau .ke-beranda { margin-left: auto; text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- Kotak cari: label terlihat, ikon, pintasan / ---------- */
+.cari label { display: block; margin-bottom: 8px; font-weight: 700; }
+.cari-kotak { position: relative; }
+.cari-kotak > svg { position: absolute; left: 16px; top: 50%; translate: 0 -50%; width: 20px; height: 20px; color: var(--tinta-lembut); pointer-events: none; }
+.cari input { width: 100%; min-height: 52px; padding: 0 52px 0 48px; font: inherit; font-size: 16px; color: var(--tinta);
+  background: var(--kartu); border: 1px solid var(--garis-kuat); border-radius: 12px; }
+.cari input::placeholder { color: #677d8e; opacity: 1; }
+:root[data-mode="gelap"] .cari input::placeholder { color: #8a9cab; }
+.cari input:focus { outline: none; border-color: var(--emas); box-shadow: 0 0 0 3px rgba(224, 160, 64, .35); }
+.cari input::-webkit-search-cancel-button { -webkit-appearance: none; }
+.cari kbd { position: absolute; right: 14px; top: 50%; translate: 0 -50%; padding: 3px 8px; font: 700 13px/1 var(--huruf);
+  color: var(--tinta-lembut); border: 1px solid var(--garis-kuat); border-radius: 6px; }
+.cari input:focus ~ kbd, .cari input:not(:placeholder-shown) ~ kbd { display: none; }
+.status-cari { margin: 8px 0 0; font-size: 14px; color: var(--tinta-lembut); }
+
+/* ---------- Saklar tema dan tombol gerbang ---------- */
+.saklar-tema { flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; color: inherit; background: transparent;
+  border: 1px solid currentColor; border-radius: 50%; cursor: pointer; }
+.saklar-tema svg { width: 20px; height: 20px; }
+.saklar-tema .ikon-matahari { display: none; }
+:root[data-mode="gelap"] .saklar-tema .ikon-bulan { display: none; }
+:root[data-mode="gelap"] .saklar-tema .ikon-matahari { display: block; }
+.gerbang { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 10px; font-weight: 700; text-decoration: none; }
+.ikon-kecil svg { display: block; width: 16px; height: 16px; }
+
+/* ---------- Layanan: unsur yang tidak dipakai tata letak ini disembunyikan ---------- */
+.layanan-daftar { list-style: none; margin: 0; padding: 0; }
+.layanan { color: var(--tinta); text-decoration: none; }
+.layanan-judul { color: var(--tautan); font-weight: 700; }
+.layanan-uraian { color: var(--tinta-lembut); font-size: calc(14px * var(--s-tu, 1)); }
+.layanan-tujuan { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: var(--tinta-lembut); }
+.layanan-panah svg { display: block; width: 16px; height: 16px; }
+.layanan-ikon, .layanan-kelompok { display: none; }
+.kelompok-ikon svg { display: block; width: 20px; height: 20px; }
+
+/* ---------- Pesan pencarian kosong ---------- */
+.kosong { margin: 0; padding: 18px 22px; background: var(--emas-muda); border-left: 3px solid var(--emas); border-radius: 6px; color: var(--tinta); }
+
+/* ---------- Kaki ---------- */
+.kaki { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 20px; font-size: calc(14px * var(--s-kaki, 1)); color: var(--tinta-lembut); }
+.kredit { font-weight: 600; white-space: nowrap; }
+
+@media (max-width: 600px) { .bilah-pratinjau .ke-beranda { margin-left: 0; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }

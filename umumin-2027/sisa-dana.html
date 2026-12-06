@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<base href="../">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Sisa Dana | Umumin 2027</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<script src="tema.js"></script>
+<script src="konten.js"></script>
+<link rel="stylesheet" href="bengkelpdf/pustaka/huruf/public-sans.css">
+<link rel="stylesheet" href="umumin-2027/inti.css">
+<link rel="stylesheet" href="umumin-2027/umumin.css">
+<link rel="stylesheet" href="umumin-2027/halaman.css">
+</head>
+<body>
+<!-- Umumin 2027, prototipe Sisa Dana (Monitoring Realisasi Anggaran). Pola Dashboard: capaian satker di panel,
+     angka utama dan rekap per kelompok belanja, unit, dan jenis belanja di kanan.
+     Angka total memakai data cadangan halaman Realisasi (Oktober 2026); rincian per unit, jenis, dan RO adalah data contoh. -->
+<nav class="bilah-pratinjau" aria-label="Pratinjau"><div><b>Pratinjau Umumin 2027</b><a href="umumin-2027/">Beranda</a><a href="umumin-2027/perjadin.html">Monitoring E-Perjadin</a><a href="umumin-2027/sisa-dana.html" aria-current="page">Sisa Dana</a><a href="umumin-2027/olah-pdf.html">Olah PDF</a><a class="ke-beranda" href="./">Situs sekarang</a></div></nav>
+
+<div class="rangka">
+  <aside class="panel">
+    <div class="panel-foto" data-banner></div>
+    <div class="panel-tabir" aria-hidden="true"></div>
+    <a class="merek" href="umumin-2027/">Subbagian Umum<small data-isi="keteranganAtas">KPKNL BALIKPAPAN</small></a>
+    <a class="kembali" href="umumin-2027/"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"/></svg>Semua layanan</a>
+    <div class="panel-judul">
+      <h1>Sisa Dana</h1>
+      <p class="panel-deskripsi">Realisasi anggaran KPKNL Balikpapan dari Laporan Fa, untuk mengecek dana sebelum mengusulkan kegiatan.</p>
+    </div>
+    <section aria-labelledby="judulCapaian">
+      <h2 class="panel-label" id="judulCapaian">Capaian satker · Oktober 2026</h2>
+      <div class="kaca-daftar">
+        <div class="kaca cincin-kaca">
+          <svg class="cincin" viewBox="0 0 120 120" role="img" aria-label="Realisasi 79,2 persen, target 90,0 persen">
+            <circle class="dasar" cx="60" cy="60" r="43"/>
+            <circle class="jalur" cx="60" cy="60" r="48"/>
+            <circle class="isi" cx="60" cy="60" r="48" stroke-dasharray="238.9 301.6"/>
+            <circle class="target" cx="60" cy="60" r="48" stroke-dasharray="3 298.6" stroke-dashoffset="-269.9" transform="rotate(-90 60 60)"/>
+            <text x="60" y="62">79,2%</text>
+            <text class="kecil" x="60" y="80">terserap</text>
+          </svg>
+          <div>
+            <p class="besar">10,82 poin di bawah target triwulan IV (90,0%).</p>
+            <span class="peringatan"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>Perlu percepatan</span>
+          </div>
+        </div>
+        <div class="kaca sembunyi-hp">
+          <p class="panel-baris"><span>Kurang dari target</span><b>Rp204.720.273</b></p>
+          <p class="panel-baris"><span>Sisa waktu s.d. 31 Des</span><b>10 minggu</b></p>
+          <p class="panel-baris"><span>Perlu per minggu</span><b>Rp20.472.028</b></p>
+        </div>
+      </div>
+    </section>
+  </aside>
+
+  <div class="kanan">
+    <header class="bilah">
+      <div class="segmen" role="tablist" aria-label="Bagian laporan" id="tab">
+        <button role="tab" aria-selected="true" aria-controls="tab-ringkasan" id="t-ringkasan">Ringkasan</button>
+        <button role="tab" aria-selected="false" aria-controls="tab-ro" id="t-ro" tabindex="-1">Monitoring per RO <b>6</b></button>
+        <button role="tab" aria-selected="false" aria-controls="tab-qr" id="t-qr" tabindex="-1">Quick Report</button>
+        <button role="tab" aria-selected="false" aria-controls="tab-prognosa" id="t-prognosa" tabindex="-1">Prognosa</button>
+      </div>
+      <p class="tanggal">Data Oktober 2026</p>
+      <button type="button" class="saklar-tema" data-tombol-mode aria-pressed="false" aria-label="Ganti ke tampilan gelap" title="Tampilan gelap">
+        <svg class="ikon-bulan" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>
+        <svg class="ikon-matahari" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+    </header>
+
+    <main id="konten">
+      <!-- RINGKASAN -->
+      <div class="tab-isi" id="tab-ringkasan" role="tabpanel" aria-labelledby="t-ringkasan" style="display:flex;flex-direction:column;gap:16px">
+        <h2 class="sr-only">Ringkasan</h2>
+        <div class="kpi">
+          <article><h3>Pagu DIPA</h3><p class="nilai">Rp1.891.493.000</p><p class="ket">Barang (52) 86,5% · Modal (53) 13,5%</p></article>
+          <article class="utama"><h3>Realisasi s.d. Oktober</h3><p class="nilai">Rp1.497.623.427</p><p class="ket">79,2% dari pagu · target 90,0%</p></article>
+          <article><h3>Realisasi bulan berjalan</h3><p class="nilai">Rp98.775.891</p><p class="ket">Naik 5,2 poin dari bulan lalu (74,0%)</p></article>
+          <article class="utama"><h3>Sisa anggaran</h3><p class="nilai">Rp393.869.573</p><p class="ket">20,8% dari pagu · blokir Rp0</p></article>
+        </div>
+        <div class="dasbor">
+          <section class="kartu-isi" aria-labelledby="judulKelompok">
+            <header><h2 id="judulKelompok">Per kelompok belanja</h2><p>realisasi / pagu</p></header>
+            <ul class="batang-daftar" data-batang='[["Belanja Barang (52)",76.0,1635293000,392800000,90],["Belanja Modal (53)",99.6,256200000,1100000,90]]'></ul>
+          </section>
+          <section class="kartu-isi" aria-labelledby="judulUnit">
+            <header><h2 id="judulUnit">Per unit pengampu</h2><p>realisasi / pagu</p></header>
+            <ul class="batang-daftar" data-batang='[["Subbagian Umum",82.4,1121400000,197400000,90],["Seksi Pengelolaan Kekayaan Negara",74.1,312600000,81000000,90],["Seksi Piutang Negara",68.9,168300000,52300000,90],["Seksi Hukum dan Informasi",77.5,176900000,39800000,90],["Seksi Kepatuhan Internal",84.0,112293000,17969573,90]]'></ul>
+          </section>
+          <section class="kartu-isi" aria-labelledby="judulJenis">
+            <header><h2 id="judulJenis">Per jenis belanja</h2><p>realisasi / pagu</p></header>
+            <ul class="batang-daftar" data-batang='[["Belanja barang operasional (521)",88.2,702500000,82900000,90],["Belanja jasa (522)",71.6,214800000,61000000,90],["Belanja pemeliharaan (523)",69.3,268400000,82400000,90],["Belanja perjalanan dinas (524)",64.8,449593000,158269573,90],["Belanja modal (53)",99.6,256200000,1100000,90]]'></ul>
+          </section>
+        </div>
+        <p class="legenda" style="padding:0"><span><i aria-hidden="true"></i>Sudah mencapai target</span><span><i class="kurang" aria-hidden="true"></i>Di bawah target</span><span><i class="target" aria-hidden="true"></i>Target triwulan</span></p>
+        <p class="data-contoh">Angka total dari data cadangan halaman Realisasi (Oktober 2026). Rincian per unit dan jenis belanja adalah data contoh.</p>
+      </div>
+
+      <!-- MONITORING PER RO -->
+      <div class="tab-isi" id="tab-ro" role="tabpanel" aria-labelledby="t-ro" hidden>
+        <section class="kartu-isi" aria-labelledby="judulRO">
+          <header><h2 id="judulRO">Realisasi per rincian output (RO)</h2><p>diurutkan dari sisa terbesar</p></header>
+          <div class="tabel-gulir">
+            <table class="tabel">
+              <thead><tr><th scope="col">RO</th><th scope="col" class="angka">Pagu</th><th scope="col" class="angka">Realisasi</th><th scope="col" class="angka">%</th><th scope="col" class="angka">Sisa</th></tr></thead>
+              <tbody>
+                <tr><td>EBA.994 · Layanan perkantoran</td><td class="angka">Rp820.400.000</td><td class="angka">Rp668.300.000</td><td class="angka">81,5</td><td class="angka">Rp152.100.000</td></tr>
+                <tr><td>BMA.001 · Pengelolaan kekayaan negara</td><td class="angka">Rp312.600.000</td><td class="angka">Rp231.600.000</td><td class="angka">74,1</td><td class="angka">Rp81.000.000</td></tr>
+                <tr><td>BMA.003 · Pengurusan piutang negara</td><td class="angka">Rp168.300.000</td><td class="angka">Rp116.000.000</td><td class="angka">68,9</td><td class="angka">Rp52.300.000</td></tr>
+                <tr><td>EBA.962 · Layanan umum</td><td class="angka">Rp301.000.000</td><td class="angka">Rp255.700.000</td><td class="angka">85,0</td><td class="angka">Rp45.300.000</td></tr>
+                <tr><td>BMA.005 · Hukum dan informasi</td><td class="angka">Rp176.900.000</td><td class="angka">Rp137.100.000</td><td class="angka">77,5</td><td class="angka">Rp39.800.000</td></tr>
+                <tr><td>EBB.951 · Sarana dan prasarana</td><td class="angka">Rp112.293.000</td><td class="angka">Rp88.923.427</td><td class="angka">79,2</td><td class="angka">Rp23.369.573</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <p class="data-contoh" style="margin-top:12px">Data contoh untuk pratinjau tampilan.</p>
+      </div>
+
+      <!-- QUICK REPORT dan PROGNOSA: tetap di dalam bingkai kartu walau belum dirancang -->
+      <div class="tab-isi" id="tab-qr" role="tabpanel" aria-labelledby="t-qr" hidden>
+        <section class="kartu-isi" style="padding:24px"><h2 style="margin:0 0 6px;font-size:17px">Quick Report</h2><p style="margin:0;color:var(--tinta-lembut)">Penyusun laporan (baris, kolom, dan saringan) akan dirancang ulang dengan gaya kartu yang sama pada tahap berikutnya.</p></section>
+      </div>
+      <div class="tab-isi" id="tab-prognosa" role="tabpanel" aria-labelledby="t-prognosa" hidden>
+        <section class="kartu-isi" style="padding:24px"><h2 style="margin:0 0 6px;font-size:17px">Prognosa</h2><p style="margin:0;color:var(--tinta-lembut)">Kesesuaian prognosa per unit dan jenis belanja akan dirancang ulang pada tahap berikutnya.</p></section>
+      </div>
+    </main>
+
+    <footer class="kaki"><span>Sumber: Laporan Ketersediaan Dana Detail (Fa).</span><span class="kredit">Claude</span></footer>
+  </div>
+</div>
+
+<script src="umumin-2027/inti.js"></script>
+<script>
+(function () {
+  "use strict";
+  function singkat(n) { return n >= 1e9 ? (n / 1e9).toLocaleString("id-ID", { maximumFractionDigits: 2 }) + " M" : (n / 1e6).toLocaleString("id-ID", { maximumFractionDigits: 1 }) + " jt"; }
+  function el(tag, kelas, teks) { var n = document.createElement(tag); if (kelas) n.className = kelas; if (teks != null) n.textContent = teks; return n; }
+
+  /* Batang capaian: [nama, persen, pagu, sisa, target]. Warna emas bila di bawah target, penanda gelap untuk target. */
+  Array.prototype.forEach.call(document.querySelectorAll("[data-batang]"), function (ul) {
+    JSON.parse(ul.dataset.batang).forEach(function (b) {
+      var li = el("li"), k = el("div", "batang-kepala");
+      k.appendChild(el("span", "", b[0]));
+      k.appendChild(el("b", "", b[1].toLocaleString("id-ID", { minimumFractionDigits: 1 }) + "%"));
+      li.appendChild(k);
+      var bt = el("div", "batang"); bt.setAttribute("role", "img");
+      bt.setAttribute("aria-label", b[0] + ": realisasi " + b[1].toLocaleString("id-ID") + " persen, target " + b[4] + " persen");
+      var isi = el("i", b[1] < b[4] ? "kurang" : ""); isi.style.width = Math.min(100, b[1]) + "%"; bt.appendChild(isi);
+      var t = el("u"); t.style.left = b[4] + "%"; bt.appendChild(t);
+      li.appendChild(bt);
+      var ket = el("div", "batang-ket");
+      ket.appendChild(el("span", "", "pagu " + singkat(b[2])));
+      ket.appendChild(el("span", "", "sisa " + singkat(b[3])));
+      li.appendChild(ket);
+      ul.appendChild(li);
+    });
+  });
+
+  /* Tab: panah kiri/kanan berpindah tab, sesuai pola tablist */
+  var tab = Array.prototype.slice.call(document.querySelectorAll('#tab [role="tab"]'));
+  function pilih(t, fokus) {
+    tab.forEach(function (x) {
+      var ya = x === t;
+      x.setAttribute("aria-selected", String(ya)); x.tabIndex = ya ? 0 : -1;
+      document.getElementById(x.getAttribute("aria-controls")).hidden = !ya;
+    });
+    if (fokus) t.focus();
+  }
+  tab.forEach(function (t, i) {
+    t.addEventListener("click", function () { pilih(t); });
+    t.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); pilih(tab[(i + (e.key === "ArrowRight" ? 1 : tab.length - 1)) % tab.length], true); }
+    });
+  });
+})();
+</script>
+</body>
+</html>

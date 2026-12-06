@@ -105,6 +105,16 @@ input.salah, textarea.salah { border-color: var(--merah); background: var(--mera
 .centang { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; cursor: pointer; }
 .centang input { width: 18px; height: 18px; accent-color: var(--laut); }
 fieldset.pilihan-halaman { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 0; padding: 0; border: 0; min-width: 0; }
+/* Pemilih ikon kelompok: ubin radio 44 piksel, ikon terpilih berlatar laut seperti tombol utama. */
+.ket-blok { display: block; margin-top: 4px; font-size: 13px; font-weight: 500; color: var(--lembut); }
+fieldset.pilih-ikon { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; border: 0; min-width: 0; }
+fieldset.pilih-ikon legend { padding: 0; margin-bottom: 6px; font-size: 13px; font-weight: 700; color: var(--lembut); }
+fieldset.pilih-ikon legend small { font-weight: 500; }
+.ubin-ikon { position: relative; display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--kolom); border-radius: 8px; background: var(--putih); color: var(--tinta); cursor: pointer; font-size: 11px; font-weight: 700; }
+.ubin-ikon input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.ubin-ikon svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ubin-ikon:has(input:checked) { border-color: var(--laut); background: var(--laut); color: #fff; }
+.ubin-ikon:has(input:focus-visible) { outline: 3px solid var(--emas); outline-offset: 1px; }
 fieldset.pilihan-halaman legend { padding: 0; margin-bottom: 6px; font-size: 13px; font-weight: 700; color: var(--lembut); }
 
 /* ---------- Tata letak ---------- */
@@ -132,10 +142,17 @@ fieldset.pilihan-halaman legend { padding: 0; margin-bottom: 6px; font-size: 13p
 .saring button[aria-pressed="true"] { background: var(--laut); border-color: var(--laut); color: #fff; }
 
 /* ---------- Banner ---------- */
-.banner-kartu { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 14px; }
+.banner-kartu { display: grid; grid-template-columns: 292px minmax(0, 1fr); gap: 14px; }
+/* Dua cuplikan: potongan banner beranda sekarang (lebar) dan potongan panel Umumin 2027 (tegak, tepi atas memudar ke navy). */
+.cuplikan-pasang { display: flex; gap: 8px; align-items: flex-start; }
+.cuplikan-pasang figure { margin: 0; }
+.cuplikan-pasang figcaption { margin-top: 4px; font-size: 12px; font-weight: 600; color: var(--lembut); }
 .cuplikan { width: 180px; height: 120px; border-radius: 6px; background: #c9d8e4 center / cover no-repeat; border: 1px solid var(--garis); }
+.cuplikan-2027 { position: relative; width: 104px; height: 144px; border-radius: 6px; overflow: hidden; background: #0f3554; border: 1px solid var(--garis); }
+.cuplikan-2027 > div { position: absolute; left: 0; right: 0; bottom: 0; height: 62%; background: center / cover no-repeat;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 64%); mask-image: linear-gradient(to bottom, transparent, #000 64%); }
 input[type=range] { width: 100%; accent-color: var(--emas); }
-@media (max-width: 600px) { .banner-kartu { grid-template-columns: 1fr; } .cuplikan { width: 100%; height: 150px; } }
+@media (max-width: 600px) { .banner-kartu { grid-template-columns: 1fr; } .cuplikan-pasang figure:first-child { flex: 1; min-width: 0; } .cuplikan { width: 100%; height: 144px; } }
 
 /* ---------- Masuk ---------- */
 .masuk { max-width: 460px; margin: clamp(0px, 6vh, 56px) auto 0; display: flex; flex-direction: column; gap: 14px; }
@@ -209,6 +226,7 @@ details.gaya > .kisi { padding: 4px 14px 14px; }
 .peringatan-gaya { margin: 0 0 16px; padding: 10px 14px; border-left: 3px solid var(--merah); border-radius: 4px; background: var(--merah-muda); color: #7a1912; font-size: 14px; }
 .peringatan-gaya ul { margin: 4px 0 0; padding-left: 20px; }
 .lihat-bar { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-bottom: 12px; }
+.label-desain { align-self: center; font-weight: 700; }
 .bingkai-lihat { position: relative; overflow: hidden; border: 1px solid var(--garis); border-radius: 10px; background: var(--abu-muda); }
 .bingkai-lihat iframe { display: block; border: 0; background: #fff; transform-origin: 0 0; }
 .stat-kartu { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 18px; }
@@ -364,6 +382,7 @@ table.target td:first-child, table.target th:first-child { text-align: left; }
     dasar: "",          // cap waktu isi dari Apps Script saat dimuat, untuk mencegah saling timpa
     kunci: "", nama: "", uji: false, peran: "admin",
     tab: "umum", saringTautan: "semua",
+    desain: "lama",     // desain beranda yang diatur di tab Tampilan dan dilihat di tab Pratinjau: "lama" atau "2027" (Umumin 2027)
     fiturMati: []       // fitur yang dimatikan admin (tombol Fitur); disimpan di Apps Script
   };
   function fiturAktif(k) { return keadaan.fiturMati.indexOf(k) < 0; }
@@ -515,7 +534,8 @@ table.target td:first-child, table.target th:first-child { text-align: left; }
   window.addEventListener("beforeunload", function (e) { if (adaPerubahan() || monev.siap) { e.preventDefault(); e.returnValue = ""; } });
   $("tombolPratinjau").addEventListener("click", function () {
     simpanLokal(KUNCI_PRATINJAU, keadaan.konten);
-    window.open("../?pratinjau=1", "pratinjau-beranda");
+    // Mengikuti desain yang dipilih di tab Tampilan atau Pratinjau (beranda sekarang atau Umumin 2027).
+    window.open(alamatPratinjau(), "pratinjau-beranda");
   });
 
   /* ---------- Pemeriksaan sebelum terbit ---------- */
@@ -749,14 +769,13 @@ table.target td:first-child, table.target th:first-child { text-align: left; }
     p.appendChild(judulBagian("Teks beranda"));
     p.appendChild(el("p", { kelas: "petunjuk", teks: "Teks di panel biru sebelah kiri beranda, tombol Gerbang, dan kaki halaman. " + KET_PENANDA }));
     p.appendChild(el("div", { kelas: "kotak kisi" }, [
-      kolom("Label kecil di atas judul", u, "label", { maks: 120 }),
+      kolom("Label kecil di atas judul", u, "label", { maks: 120, ket: "Beranda sekarang saja. Tidak tampil di Umumin 2027." }),
       kolom("Judul", u, "judul", { maks: 120 }),
-      kolom("Subjudul (warna emas)", u, "subjudul", { maks: 160, penuh: true }),
+      kolom("Subjudul (warna emas)", u, "subjudul", { maks: 160, penuh: true, ket: "Beranda sekarang saja. Tidak tampil di Umumin 2027." }),
       kolom("Deskripsi", u, "deskripsi", { jenis: "area", maks: 400, penuh: true }),
-      kolom("Keterangan di atas banner", u, "keteranganAtas", { maks: 60 }),
-      kolom("Slogan di atas banner", u, "keteranganBawah", { maks: 160 }),
-      kolom("Kaki halaman", u, "kaki", { maks: 200, penuh: true }),
-      kolom("Lama satu informasi tampil (detik)", u, "detikPerInfo", { jenis: "number" })
+      kolom("Keterangan di atas banner", u, "keteranganAtas", { maks: 60, ket: "Umumin 2027: baris kecil di bawah nama Subbagian Umum, di semua halaman." }),
+      kolom("Slogan di atas banner", u, "keteranganBawah", { maks: 160, ket: "Beranda sekarang saja. Tidak tampil di Umumin 2027." }),
+      kolom("Kaki halaman", u, "kaki", { maks: 200, penuh: true, ket: "Umumin 2027: kaki beranda. Halaman Perjadin, Sisa Dana, dan Olah PDF punya kaki sendiri." })
     ]));
     p.appendChild(judulBagian("Tombol Gerbang"));
     p.appendChild(el("div", { kelas: "kotak kisi" }, [
@@ -870,14 +889,21 @@ table.target td:first-child, table.target th:first-child { text-align: left; }
     p.appendChild(judulBagian("Kotak informasi", [el("button", { type: "button", kelas: "tombol utama", teks: "+ Tambah informasi", onclick: function () {
       d.unshift({ tampil: true, label: "[Kategori]", judul: "", isi: "" }); berubah(); gambarTab();
     } })]));
-    p.appendChild(el("p", { kelas: "petunjuk", teks: "Informasi bergeser bergantian di atas daftar layanan. Bila hanya satu yang tampil, kotak tidak bergeser. " + KET_PENANDA }));
+    p.appendChild(el("p", { kelas: "petunjuk", teks: "Di beranda sekarang, informasi bergeser bergantian di atas daftar layanan. Di Umumin 2027, informasi tersusun sebagai pengumuman di panel kiri, yang disematkan paling atas. Urutan mengikuti daftar ini. " + KET_PENANDA }));
+    var u = keadaan.konten.umum;
+    p.appendChild(el("div", { kelas: "kotak kisi" }, [
+      kolom("Lama satu informasi tampil (detik)", u, "detikPerInfo", { jenis: "number", ket: "Beranda sekarang. Antara 3 dan 60." }),
+      kolom("Pengumuman terbuka di panel", u, "infoPanel", { jenis: "pilih", pilihan: [["1", "1"], ["2", "2"], ["3", "3 (bawaan)"], ["4", "4"], ["5", "5"], ["6", "6"]],
+        ket: "Umumin 2027. Sisanya dilipat di bawah tombol Pengumuman lain.", ubah: function (v) { u.infoPanel = Number(v) || 3; } })
+    ]));
     if (!d.length) { p.appendChild(el("div", { kelas: "kosong", teks: "Belum ada informasi. Kotak informasi tidak tampil di beranda." })); return; }
     var wadah = el("div", { kelas: "daftar" });
     d.forEach(function (x, i) {
       var kt = kartu(K.polos(x.judul), String(i + 1), x, kendaliKartu(d, i, { nama: "informasi ini" }), [
         kolom("Label", x, "label", { maks: 80, contoh: "[Perjalanan Dinas]" }),
         kolom("Judul", x, "judul", { maks: 250, ubah: function (v) { kt._nama.textContent = K.polos(v) || "(tanpa judul)"; } }),
-        kolom("Isi", x, "isi", { jenis: "area", maks: 800, penuh: true })
+        kolom("Isi", x, "isi", { jenis: "area", maks: 800, penuh: true }),
+        el("div", { kelas: "kolom penuh" }, [centang("Sematkan di atas", x, "sematkan"), el("small", { kelas: "ket-blok", teks: "Umumin 2027. Pengumuman ini selalu tampil paling atas di panel dan diberi tanda Disematkan." })])
       ].concat(kolomJadwal(x), [gayaButir(x)]));
       wadah.appendChild(kt);
     });
@@ -885,6 +911,22 @@ table.target td:first-child, table.target th:first-child { text-align: left; }
   }
 
   /* ---------- Tab Kelompok ---------- */
+  // Pemilih ikon kartu kelompok (Umumin 2027). Ubin yang tercentang adalah ikon yang tampil sekarang,
+  // termasuk ikon otomatis menurut kode bila admin belum memilih.
+  function pilihIkon(g) {
+    var kini = K.ikonKelompok(g), nama = "ikon-" + Math.random().toString(36).slice(2, 8);
+    var fs = el("fieldset", { kelas: "pilih-ikon" }, [el("legend", {}, ["Ikon kartu ", el("small", { teks: "(Umumin 2027)" })])]);
+    K.IKON_KELOMPOK.forEach(function (ik) {
+      var r = el("input", { type: "radio", name: nama, value: ik[0], "aria-label": ik[1] });
+      r.checked = ik[2] === kini;
+      r.addEventListener("change", function () { if (r.checked) { g.ikon = ik[0]; berubah(); } });
+      var u = el("label", { kelas: "ubin-ikon", title: ik[1] }, [r]);
+      u.insertAdjacentHTML("beforeend", '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + ik[2] + "</svg>");
+      fs.appendChild(u);
+    });
+    return fs;
+  }
+
   function panelKelompok(p) {
     var k = keadaan.konten;
     p.appendChild(judulBagian("Kelompok layanan", [el("button", { type: "button", kelas: "tombol utama", teks: "+ Tambah kelompok", onclick: function () {
@@ -892,7 +934,7 @@ table.target td:first-child, table.target th:first-child { text-align: left; }
       while (k.kelompok.some(function (g) { return g.id === id; })) id += "-baru";
       k.kelompok.push({ id: id, nama: "", judulBagian: "", arsip: false, tampil: true }); berubah(); gambarTab();
     } })]));
-    p.appendChild(el("p", { kelas: "petunjuk", teks: "Kelompok muncul sebagai menu di panel kiri dan sebagai bagian di daftar layanan. Kelompok tanpa tautan yang tampil otomatis tidak ditampilkan. Kode dipakai sebagai alamat lompatan (misalnya layananumum/#perjadin)." }));
+    p.appendChild(el("p", { kelas: "petunjuk", teks: "Di beranda sekarang, kelompok muncul sebagai menu di panel kiri dan sebagai bagian di daftar layanan. Di Umumin 2027, tiap kelompok menjadi satu kartu dengan ikonnya. Kelompok tanpa tautan yang tampil otomatis tidak ditampilkan. Kode dipakai sebagai alamat lompatan (misalnya layananumum/#perjadin)." }));
     var wadah = el("div", { kelas: "daftar" });
     k.kelompok.forEach(function (g, i) {
       var jumlah = k.tautan.filter(function (t) { return t.kelompok === g.id; }).length;
@@ -914,7 +956,8 @@ table.target td:first-child, table.target th:first-child { text-align: left; }
           k.tautan.forEach(function (t) { if (t.kelompok === kodeLama) t.kelompok = baru; });
           kodeLama = baru;
         } }),
-        el("div", { kelas: "kolom" }, [centang("Gaya arsip (warna abu)", g, "arsip"), el("small", { teks: jumlah + " tautan" })])
+        el("div", { kelas: "kolom penuh" }, [centang("Kelompok arsip", g, "arsip"), el("small", { kelas: "ket-blok", teks: "Beranda sekarang: berwarna abu. Umumin 2027: dilipat di bawah papan kartu." }), el("small", { kelas: "ket-blok", teks: jumlah + " tautan" })]),
+        pilihIkon(g)
       ]);
       wadah.appendChild(kt);
     });
@@ -962,12 +1005,19 @@ table.target td:first-child, table.target th:first-child { text-align: left; }
       if (tampilBeranda) nomor += 1;
       if (saring !== "semua" && t.kelompok !== saring) return;
       var namaKel = (pilihan.filter(function (p2) { return p2[0] === t.kelompok; })[0] || [0, "?"])[1];
+      // Umumin 2027 menyebut tujuan tautan. Kosong berarti nama otomatis dari alamat (tampil sebagai contoh).
+      var kolomTujuan = kolom("Nama tujuan", t, "tujuan", { maks: 40, contoh: K.namaTujuan(K.alamatAman(t.alamat)), ket: "Umumin 2027. Kosongkan untuk memakai nama otomatis." });
       var kt = kartu(K.polos(t.judul), tampilBeranda ? (nomor < 10 ? "0" : "") + nomor : "–", t,
         [el("span", { kelas: "lencana", teks: namaKel })].concat(kendaliKartu(k.tautan, i, { nama: "tautan \"" + (K.polos(t.judul) || "tanpa judul") + "\"", sama: function (x) { return x.kelompok === t.kelompok; } })), [
         kolom("Judul", t, "judul", { maks: 120, ubah: function (v) { kt._nama.textContent = K.polos(v) || "(tanpa judul)"; } }),
         kolom("Kelompok", t, "kelompok", { jenis: "pilih", pilihan: pilihan, ubah: function () { gambarPanel(); } }),
         kolom("Uraian singkat", t, "uraian", { maks: 300, penuh: true }),
-        kolom("Alamat", t, "alamat", { alamat: true, maks: 1000, contoh: "https://... atau perjadin/", penuh: true }),
+        kolom("Alamat", t, "alamat", { alamat: true, maks: 1000, contoh: "https://... atau perjadin/", penuh: true, ubah: function (v) {
+          // Contoh di kolom Nama tujuan mengikuti alamat yang sedang diketik.
+          var m = kolomTujuan.querySelector("input"); if (m) m.placeholder = K.namaTujuan(K.alamatAman(v.trim()));
+        } }),
+        kolomTujuan,
+        el("div", { kelas: "kolom" }, [centang("Layanan utama", t, "utama"), el("small", { kelas: "ket-blok", teks: "Umumin 2027. Ditandai Utama dan diberi aksen emas di kartunya." })]),
         kolom("Kata kunci pencarian", t, "kunci", { maks: 400, penuh: true, ket: "Dipisah spasi. Tidak tampil, hanya membantu pencarian di beranda." })
       ].concat(kolomJadwal(t), [gayaButir(t)]));
       wadah.appendChild(kt);
@@ -998,7 +1048,7 @@ table.target td:first-child, table.target th:first-child { text-align: left; }
   var kotakPeringatan = null;
   function perbaruiPeringatanGaya() {
     if (!kotakPeringatan) return;
-    var daftar = K.periksaGaya(keadaan.konten.gaya);
+    var daftar = K.periksaGaya(keadaan.konten.gaya, keadaan.desain);
     kotakPeringatan.textContent = "";
     kotakPeringatan.hidden = !daftar.length;
     if (!daftar.length) return;
@@ -1051,15 +1101,35 @@ table.target td:first-child, table.target th:first-child { text-align: left; }
     ]);
   }
 
+  /* ---------- Pilihan desain beranda ----------
+     Umumin 2027 (umumin-2027/) memakai simpanan gaya yang sama dengan beranda sekarang, tetapi dengan peta elemennya
+     sendiri (Konten.ELEMEN_2027), warna tema terkunci navy dan emas, dan pengaturan kepekatan kartu kaca. */
+  var DESAIN = [["lama", "Beranda sekarang"], ["2027", "Umumin 2027 (pratinjau)"]];
+  function alamatPratinjau() { return keadaan.desain === "2027" ? "../umumin-2027/?pratinjau=1" : "../?pratinjau=1"; }
+  function pilihDesain() {
+    var grup = el("div", { kelas: "saring", role: "group", "aria-label": "Desain beranda" });
+    DESAIN.forEach(function (o) {
+      grup.appendChild(el("button", { type: "button", "aria-pressed": String(keadaan.desain === o[0]), teks: o[1], onclick: function () {
+        if (keadaan.desain === o[0]) return;
+        keadaan.desain = o[0];
+        gambarPanel();
+      } }));
+    });
+    return el("div", { kelas: "lihat-bar" }, [el("span", { kelas: "label-desain", teks: "Desain" }), grup]);
+  }
+
   /* ---------- Tab Tampilan ---------- */
   function panelTampilan(p) {
-    var g = keadaan.konten.gaya;
+    var g = keadaan.konten.gaya, d27 = keadaan.desain === "2027";
     p.appendChild(judulBagian("Tampilan beranda", [el("button", { type: "button", kelas: "tombol bahaya", teks: "Kembalikan semua ke bawaan", onclick: function () {
       if (!confirm("Kembalikan semua pengaturan tampilan ke bawaan? Gaya per tautan dan per informasi tidak ikut diubah.")) return;
-      setGaya(function (x) { x.dasar = 1; x.huruf = "public-sans"; x.hurufJudul = "sama"; x.tema = { utama: "", aksen: "" }; x.elemen = {}; });
+      setGaya(function (x) { x.dasar = 1; x.huruf = "public-sans"; x.hurufJudul = "sama"; x.tema = { utama: "", aksen: "" }; x.elemen = {}; delete x.kaca; });
       gambarPanel();
     } })]));
-    p.appendChild(el("p", { kelas: "petunjuk", teks: "Berlaku di beranda. Halaman Monitoring dan Olah PDF memakai gayanya sendiri. Lihat hasilnya di tab Pratinjau sebelum menerbitkan." }));
+    p.appendChild(pilihDesain());
+    p.appendChild(el("p", { kelas: "petunjuk", teks: d27
+      ? "Mengatur beranda Umumin 2027. Ukuran, ketebalan, huruf, dan warna teks memakai simpanan yang sama dengan beranda sekarang, jadi perubahan di sini ikut berlaku di sana untuk bagian yang sama. Warna tema dikunci navy dan emas. Lihat hasilnya di tab Pratinjau."
+      : "Berlaku di beranda. Halaman Monitoring dan Olah PDF memakai gayanya sendiri. Lihat hasilnya di tab Pratinjau sebelum menerbitkan." }));
     kotakPeringatan = el("div", { kelas: "peringatan-gaya", role: "status", hidden: true });
     p.appendChild(kotakPeringatan);
 
@@ -1077,7 +1147,17 @@ table.target td:first-child, table.target th:first-child { text-align: left; }
     ]));
     p.appendChild(b2);
 
-    // Warna tema
+    // Kartu kaca (Umumin 2027 saja)
+    if (d27) {
+      var b5 = el("section", { kelas: "bagian-gaya" }, [el("h3", { teks: "Kartu kaca di panel" }), el("p", { teks: "Kepekatan latar kartu pengumuman di panel kiri. Pilih Pekat bila banner yang aktif terang dan teks pengumuman kurang terbaca." })]);
+      var sk = el("select", null, K.KACA.map(function (o) { return el("option", { value: o[0], teks: o[1] }); }));
+      sk.value = g.kaca === "pekat" ? "pekat" : "sedang";
+      sk.addEventListener("change", function () { setGaya(function (x) { if (sk.value === "pekat") x.kaca = "pekat"; else delete x.kaca; }); });
+      b5.appendChild(el("div", { kelas: "kisi" }, [el("label", { kelas: "kolom" }, [el("span", { teks: "Kepekatan" }), sk])]));
+      p.appendChild(b5);
+    }
+
+    // Warna tema (beranda sekarang saja; Umumin 2027 terkunci navy dan emas)
     var b3 = el("section", { kelas: "bagian-gaya" }, [el("h3", { teks: "Warna tema" }), el("p", { teks: "Warna utama dipakai pada panel samping dan teks. Warna aksen dipakai pada garis, penanda, dan sorotan. Turunan warna untuk mode gelap dihitung otomatis." })]);
     var preset = el("div", { kelas: "preset" });
     K.PRESET_TEMA.forEach(function (t) {
@@ -1091,12 +1171,14 @@ table.target td:first-child, table.target th:first-child { text-align: left; }
       pilihWarna("Warna utama", g.tema.utama, K.UTAMA_BAWAAN, function (v) { setGaya(function (x) { x.tema.utama = v; }); }),
       pilihWarna("Warna aksen", g.tema.aksen, K.AKSEN_BAWAAN, function (v) { setGaya(function (x) { x.tema.aksen = v; }); })
     ]));
-    p.appendChild(b3);
+    if (!d27) p.appendChild(b3);
 
     // Teks per bagian
-    var b4 = el("section", { kelas: "bagian-gaya" }, [el("h3", { teks: "Teks per bagian" }), el("p", { teks: "Ukuran, ketebalan, dan warna tiap bagian teks. Teks di panel samping selalu di atas latar biru tua, jadi satu warna berlaku di mode terang dan gelap." })]);
+    var b4 = el("section", { kelas: "bagian-gaya" }, [el("h3", { teks: "Teks per bagian" }), el("p", { teks: d27
+      ? "Ukuran, ketebalan, dan warna tiap bagian teks. Teks di panel, pengumuman, dan kepala kartu kelompok selalu di atas latar navy, jadi satu warna berlaku di mode terang dan gelap."
+      : "Ukuran, ketebalan, dan warna tiap bagian teks. Teks di panel samping selalu di atas latar biru tua, jadi satu warna berlaku di mode terang dan gelap." })]);
     var daftar = el("div", { kelas: "kisi" });
-    K.ELEMEN.forEach(function (e) {
+    (d27 ? K.ELEMEN_2027 : K.ELEMEN).forEach(function (e) {
       var x = g.elemen[e.id] || { skala: 1, tebal: "", warna: "", warnaGelap: "" };
       var diubah = !!g.elemen[e.id];
       var isi = [
@@ -1126,10 +1208,11 @@ table.target td:first-child, table.target th:first-child { text-align: left; }
   function panelLihat(p) {
     var st = keadaan.lihat || (keadaan.lihat = { perangkat: "ponsel", mode: "terang" });
     p.appendChild(judulBagian("Pratinjau perangkat"));
+    p.appendChild(pilihDesain());
     p.appendChild(el("p", { kelas: "petunjuk", teks: "Menampilkan beranda dengan suntingan yang belum diterbitkan. Pilihan terang atau gelap di sini tidak mengubah pilihan Anda di situs." }));
     var UKURAN = { ponsel: [375, 760], komputer: [1280, 820] };
     var kotak = el("div", { kelas: "bingkai-lihat" });
-    var bingkai = el("iframe", { src: "../?pratinjau=1", title: "Pratinjau beranda", loading: "eager" });
+    var bingkai = el("iframe", { src: alamatPratinjau(), title: keadaan.desain === "2027" ? "Pratinjau Umumin 2027" : "Pratinjau beranda", loading: "eager" });
     kotak.appendChild(bingkai);
     function atur() {
       var u = UKURAN[st.perangkat], lebar = kotak.clientWidth || u[0];
@@ -1345,7 +1428,10 @@ table.target td:first-child, table.target th:first-child { text-align: left; }
     var b = keadaan.konten.banner;
     p.appendChild(judulBagian("Banner panel kiri"));
     p.appendChild(el("p", { kelas: "petunjuk", teks: "Banner berganti mengikuti jam, jadi semua pegawai melihat banner yang sama. Banner malam dipakai saat tampilan gelap. Berkas bisa berupa nama berkas di repo (misalnya banner-kilang-sore.jpg, unggah manual ke repo) atau alamat gambar https. Untuk gambar dari Google Drive, bagikan berkasnya ke siapa saja lalu pakai alamat https://lh3.googleusercontent.com/d/ID_BERKAS." }));
-    p.appendChild(el("div", { kelas: "kotak kisi", style: "margin-bottom:18px" }, [kolom("Lama satu banner tampil (menit)", b, "menit", { jenis: "number" })]));
+    p.appendChild(el("div", { kelas: "kotak kisi", style: "margin-bottom:18px" }, [
+      kolom("Lama satu banner tampil (menit)", b, "menit", { jenis: "number" }),
+      kolom("Tinggi foto di panel", b, "tinggi2027", { jenis: "pilih", pilihan: K.TINGGI_FOTO, ket: "Umumin 2027, layar lebar. Di HP foto tetap setinggi kop.", ubah: function () { gambarPanel(); } })
+    ]));
     [["siang", "Banner siang (tampilan terang)"], ["malam", "Banner malam (tampilan gelap)"]].forEach(function (w) {
       var d = b[w[0]];
       p.appendChild(judulBagian(w[1], [el("button", { type: "button", kelas: "tombol", teks: "+ Tambah banner", onclick: function () {
@@ -1354,11 +1440,15 @@ table.target td:first-child, table.target th:first-child { text-align: left; }
       var wadah = el("div", { kelas: "daftar", style: "margin-bottom:22px" });
       if (!d.length) wadah.appendChild(el("div", { kelas: "kosong", teks: "Belum ada banner." }));
       d.forEach(function (x, i) {
-        var cup = el("div", { kelas: "cuplikan", role: "img", "aria-label": "Cuplikan banner" });
+        var cup = el("div", { kelas: "cuplikan", role: "img", "aria-label": "Cuplikan banner beranda sekarang" });
+        var cup27 = el("div"), bingkai27 = el("div", { kelas: "cuplikan-2027", role: "img", "aria-label": "Cuplikan foto panel Umumin 2027" }, [cup27]);
+        cup27.style.height = K.tinggiFoto(b.tinggi2027);
         function segarkan() {
           var a = alamatGambar(x.berkas);
-          cup.style.backgroundImage = a ? 'url("' + a.replace(/"/g, "%22") + '")' : "none";
-          cup.style.backgroundPosition = (Number(x.posisi) || 0) + "% center";
+          [cup, cup27].forEach(function (c) {
+            c.style.backgroundImage = a ? 'url("' + a.replace(/"/g, "%22") + '")' : "none";
+            c.style.backgroundPosition = (Number(x.posisi) || 0) + "% center";
+          });
         }
         var geser = el("input", { type: "range", min: "0", max: "100", step: "1", "aria-label": "Posisi mendatar" });
         geser.value = x.posisi;
@@ -1366,9 +1456,12 @@ table.target td:first-child, table.target th:first-child { text-align: left; }
         geser.addEventListener("input", function () { x.posisi = Number(geser.value); nilai.textContent = x.posisi + "%"; segarkan(); berubah(); });
         segarkan();
         var kt = kartu(x.berkas.split("/").pop(), String(i + 1), x, kendaliKartu(d, i, { nama: "banner ini" }), [
-          el("div", { kelas: "penuh banner-kartu" }, [cup, el("div", { kelas: "kisi" }, [
+          el("div", { kelas: "penuh banner-kartu" }, [el("div", { kelas: "cuplikan-pasang" }, [
+            el("figure", {}, [cup, el("figcaption", { teks: "Beranda sekarang" })]),
+            el("figure", {}, [bingkai27, el("figcaption", { teks: "Umumin 2027" })])
+          ]), el("div", { kelas: "kisi" }, [
             kolom("Berkas atau alamat gambar", x, "berkas", { alamat: true, penuh: true, contoh: "banner-baru.jpg", ubah: function (v) { segarkan(); kt._nama.textContent = v.split("/").pop() || "(tanpa judul)"; } }),
-            el("label", { kelas: "kolom penuh" }, ["Bagian foto yang tampil (geser kiri–kanan) ", nilai, geser]),
+            el("label", { kelas: "kolom penuh" }, ["Bagian foto yang tampil (geser kiri–kanan) ", nilai, geser, el("small", { teks: "Panel Umumin 2027 tegak dan sempit, jadi hanya sebagian kecil foto yang tampil. Arahkan ke bagian terpenting, lihat cuplikan kanan." })]),
             kolom("Keterangan gambar untuk pembaca layar", x, "uraian", { maks: 250, penuh: true })
           ])])
         ]);

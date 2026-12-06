@@ -33,7 +33,8 @@ window.KONTEN_BAWAAN = {
     "keteranganBawah": "Layanan sederhana untuk pekerjaan yang lebih Josjis.",
     "kaki": "KPKNL Balikpapan · Berintegritas dalam Tugas, Prima dalam Pelayanan.",
     "gerbang": { "tampil": true, "teks": "Gerbang Internal (Old)", "alamat": "https://sites.google.com/view/gerbanginternal/halaman-muka" },
-    "detikPerInfo": 7
+    "detikPerInfo": 7,
+    "infoPanel": 3
   },
   "pemberitahuan": [],
   "gaya": { "dasar": 1, "huruf": "public-sans", "hurufJudul": "sama", "tema": { "utama": "", "aksen": "" }, "elemen": {} },
@@ -88,6 +89,7 @@ window.KONTEN_BAWAAN = {
   "banner": {
     "koleksi": "2026-12-foto",
     "menit": 360,
+    "tinggi2027": "sedang",
     "siang": [
       {"tampil": true, "berkas": "banner-tepian-pagi.jpg", "posisi": 60, "uraian": "Foto Teluk Balikpapan dari tepian kota pada pagi hari, dengan kapal tanker berlabuh, perahu nelayan, dan kilang di kejauhan"},
       {"tampil": true, "berkas": "banner-balang-pagi.jpg", "posisi": 60, "uraian": "Foto jembatan kabel di atas teluk pada siang yang cerah, dengan speedboat melaju di bawahnya"},
@@ -267,6 +269,60 @@ window.Konten = (function () {
     { id: "ii",        nama: "Isi kotak informasi",      panel: false, sel: ".info p:last-child", wajar: "14 px" },
     { id: "kaki",      nama: "Teks kaki halaman",        panel: false, sel: ".kaki",             wajar: "14 px" }
   ];
+  /* Elemen Umumin 2027 (pratinjau desain beranda baru). Id sama dengan ELEMEN supaya simpanan gaya dan daftar putih
+     gaya_ di Apps Script tetap berlaku; yang berbeda hanya selektor, ukuran bawaan, dan letaknya. Di Umumin 2027
+     pengumuman dan kepala kartu kelompok selalu di atas latar navy, jadi diperlakukan seperti teks panel (satu warna). */
+  var ELEMEN_2027 = [
+    { id: "judul",     nama: "Judul panel",              panel: true,  sel: ".panel h1",              wajar: "26 px" },
+    { id: "deskripsi", nama: "Deskripsi panel",          panel: true,  sel: ".panel-deskripsi",       wajar: "14 px" },
+    { id: "ij",        nama: "Judul pengumuman",         panel: true,  sel: ".panel .info-judul",     wajar: "15 px" },
+    { id: "ii",        nama: "Isi pengumuman",           panel: true,  sel: ".panel .info-isi",       wajar: "14 px" },
+    { id: "bagian",    nama: "Judul kartu kelompok",     panel: true,  sel: ".kelompok-nama",         wajar: "17 px" },
+    { id: "tj",        nama: "Judul layanan",            panel: false, sel: ".layanan-judul",         wajar: "16 px" },
+    { id: "tu",        nama: "Uraian layanan",           panel: false, sel: ".layanan-uraian",        wajar: "14 px" },
+    { id: "kaki",      nama: "Teks kaki halaman",        panel: false, sel: ".kaki",                  wajar: "14 px" }
+  ];
+  // Kepekatan kartu kaca di panel Umumin 2027. Hanya pilihan dari daftar ini yang tersimpan (sama dengan gaya_ di Apps Script).
+  var KACA = [["sedang", "Sedang (bawaan)"], ["pekat", "Pekat"]];
+  /* Ikon kartu kelompok Umumin 2027 (garis, kotak 24). Kode ikon harus sama dengan IKON_KELOMPOK_ di Apps Script.
+     Kelompok tanpa pilihan ikon memakai IKON_OTOMATIS menurut kodenya, lalu ikon kisi. */
+  var IKON_KELOMPOK = [
+    ["aktivitas", "Denyut", '<path d="M3 12h4l3-8 4 16 3-8h4"/>'],
+    ["dompet", "Dompet", '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 15h2"/>'],
+    ["dokumen", "Dokumen", '<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>'],
+    ["arsip", "Kotak arsip", '<rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4"/>'],
+    ["kalender", "Kalender", '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'],
+    ["orang", "Pegawai", '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'],
+    ["gedung", "Kantor", '<path d="M3 21h18M5 21V10l7-6 7 6v11M9 21v-6h6v6"/>'],
+    ["grafik", "Grafik", '<path d="M4 4v16h16M8 16v-5M12 16V8M16 16v-3"/>'],
+    ["ceklis", "Formulir", '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 12l3 3 5-6"/>'],
+    ["kunci-pas", "Perkakas", '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>'],
+    ["info", "Informasi", '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>'],
+    ["kisi", "Kisi", '<rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/>']
+  ];
+  // Nama tujuan tautan menurut alamatnya (Umumin 2027). Admin bisa menimpanya lewat kolom Nama tujuan.
+  function namaTujuan(alamat) {
+    if (!luar(alamat)) return "Di situs ini";
+    var h = "";
+    try { h = new URL(alamat).hostname; } catch (e) { return "Situs lain"; }
+    if (/forms\.office\.com$/.test(h)) return "Microsoft Forms";
+    if (/forms\.gle$|docs\.google\.com$/.test(h)) return "Google Forms";
+    if (/sharepoint\.com$/.test(h)) return "OneDrive";
+    if (/sites\.google\.com$/.test(h)) return "Google Sites";
+    if (/kemenkeu\.go\.id$/.test(h)) return "Tautan Kemenkeu";
+    return h.replace(/^www\./, "");
+  }
+  // Tinggi foto banner di panel Umumin 2027 (layar lebar). Kode harus sama dengan banner_ tinggi2027 di Apps Script.
+  var TINGGI_FOTO = [["rendah", "Rendah (48%)"], ["sedang", "Sedang (62%, bawaan)"], ["tinggi", "Tinggi (78%)"]];
+  function tinggiFoto(kode) { return { rendah: "48%", tinggi: "78%" }[kode] || "62%"; }
+  var IKON_OTOMATIS = { perjadin: "aktivitas", keuangan: "dompet", perkakas: "dokumen", pdf: "dokumen", arsip: "arsip" };
+  // Isi <svg> ikon sebuah kelompok: pilihan admin, lalu tebakan dari kode, lalu kisi.
+  function ikonKelompok(k) {
+    k = k || {};
+    var kode = k.ikon || IKON_OTOMATIS[k.id] || "kisi";
+    for (var i = 0; i < IKON_KELOMPOK.length; i++) if (IKON_KELOMPOK[i][0] === kode) return IKON_KELOMPOK[i][2];
+    return IKON_KELOMPOK[IKON_KELOMPOK.length - 1][2];
+  }
   var HURUF = {
     "public-sans": { nama: "Public Sans (bawaan)", tumpukan: '"Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif', gf: "" },
     "inter":       { nama: "Inter", tumpukan: '"Inter", system-ui, -apple-system, "Segoe UI", sans-serif', gf: "Inter:wght@400;500;600;700;800" },
@@ -293,6 +349,7 @@ window.Konten = (function () {
     g = (g && typeof g === "object") ? g : {};
     var hasil = { dasar: angka(g.dasar, 0.85, 1.3, 1), huruf: HURUF[g.huruf] ? g.huruf : "public-sans", hurufJudul: (g.hurufJudul === "sama" || HURUF[g.hurufJudul]) ? g.hurufJudul : "sama",
       tema: { utama: heks(g.tema && g.tema.utama), aksen: heks(g.tema && g.tema.aksen) }, elemen: {} };
+    if (g.kaca === "pekat") hasil.kaca = "pekat";
     ELEMEN.forEach(function (e) {
       var x = g.elemen && g.elemen[e.id];
       if (!x || typeof x !== "object") return;
@@ -328,18 +385,18 @@ window.Konten = (function () {
   function tigaRgb(h) { return rgb(h).join(", "); }
 
   // Peringatan lunak untuk dasbor: warna yang sulit dibaca. Tidak memblokir penyimpanan.
-  function periksaGaya(g) {
+  function periksaGaya(g, desain) {
     g = rapikanGaya(g);
-    var p = [];
-    if (g.tema.utama && kontras(g.tema.utama, "#ffffff") < 4.5) p.push("Warna utama terlalu terang: teks putih di panel samping sulit dibaca (kontras " + kontras(g.tema.utama, "#ffffff").toFixed(1).replace(".", ",") + ", minimal 4,5).");
-    ELEMEN.forEach(function (e) {
+    var p = [], d27 = desain === "2027", daftarEl = d27 ? ELEMEN_2027 : ELEMEN;
+    if (!d27 && g.tema.utama && kontras(g.tema.utama, "#ffffff") < 4.5) p.push("Warna utama terlalu terang: teks putih di panel samping sulit dibaca (kontras " + kontras(g.tema.utama, "#ffffff").toFixed(1).replace(".", ",") + ", minimal 4,5).");
+    daftarEl.forEach(function (e) {
       var x = g.elemen[e.id]; if (!x) return;
-      var latarTerang = e.panel ? (g.tema.utama || UTAMA_BAWAAN) : "#ffffff";
+      var latarTerang = e.panel ? (d27 ? UTAMA_BAWAAN : (g.tema.utama || UTAMA_BAWAAN)) : "#ffffff";
       if (x.warna) {
         var k = kontras(x.warna, latarTerang);
         if (k < 4.5) p.push(e.nama + ": warna terlalu dekat dengan latarnya (kontras " + k.toFixed(1).replace(".", ",") + ", minimal 4,5).");
       }
-      if (x.warnaGelap) {
+      if (x.warnaGelap && !e.panel) {
         var k2 = kontras(x.warnaGelap, "#16212c");
         if (k2 < 4.5) p.push(e.nama + " (mode gelap): kontras " + k2.toFixed(1).replace(".", ",") + ", minimal 4,5.");
       }
@@ -348,12 +405,14 @@ window.Konten = (function () {
   }
 
   // Membangun CSS dari gaya dan butir. Hasilnya hanya berisi nilai yang sudah disaring.
-  function cssGaya(gaya, konten) {
+  // opsi.desain "2027": memakai ELEMEN_2027, warna tema tidak dipakai (navy dan emas dikunci), dan kepekatan kaca berlaku.
+  function cssGaya(gaya, konten, opsi) {
     var g = rapikanGaya(gaya), v = [], aturan = [], gelap = [], mutlak = [];
+    var d27 = !!(opsi && opsi.desain === "2027"), daftarEl = d27 ? ELEMEN_2027 : ELEMEN;
     var tumpuk = function (kunci) { return HURUF[kunci].tumpukan; };
     if (g.huruf !== "public-sans") v.push("--huruf:" + tumpuk(g.huruf));
     if (g.hurufJudul !== "sama") v.push("--huruf-judul:" + tumpuk(g.hurufJudul));
-    ELEMEN.forEach(function (e) {
+    daftarEl.forEach(function (e) {
       var x = g.elemen[e.id], s = Math.round(g.dasar * (x ? x.skala : 1) * 1000) / 1000;
       if (s !== 1) v.push("--s-" + e.id + ":" + s);
       if (!x) return;
@@ -363,7 +422,8 @@ window.Konten = (function () {
       if (x.warnaGelap) gelap.push(':root[data-mode="gelap"] ' + e.sel + "{color:" + x.warnaGelap + "}");
     });
     // Tema warna: hanya dibuat bila diubah dari bawaan.
-    var u = g.tema.utama, a = g.tema.aksen, t = [], tg = [];
+    var u = d27 ? "" : g.tema.utama, a = d27 ? "" : g.tema.aksen, t = [], tg = [];
+    if (d27 && g.kaca === "pekat") v.push("--kaca-a:rgba(27, 77, 117, .86)", "--kaca-b:rgba(10, 35, 56, .94)");
     if (u) {
       var panelTerang = u, panelGelap = skalaRgb(u, 0.62);
       t.push("--laut-tua:" + u, "--laut-hover:" + campur(u, "#ffffff", 0.14), "--tautan:" + campur(u, "#ffffff", 0.08),
@@ -394,7 +454,8 @@ window.Konten = (function () {
         if (b.warnaGelap) css += ':root[data-mode="gelap"] ' + k + " " + selJ + "{color:" + b.warnaGelap + "}\n";
       });
     };
-    if (konten) { butir(konten.tautan, "gx-t", "tj", "tu", ".uraian strong"); butir(konten.info, "gx-i", "ij", "ii", "strong"); }
+    if (konten && d27) { butir(konten.tautan, "gx-t", "tj", "tu", ".layanan-judul"); butir(konten.info, "gx-i", "ij", "ii", ".info-judul"); }
+    else if (konten) { butir(konten.tautan, "gx-t", "tj", "tu", ".uraian strong"); butir(konten.info, "gx-i", "ij", "ii", "strong"); }
     return css;
   }
   // Alamat lembar gaya Google Fonts untuk huruf yang dipilih (kosong bila tidak perlu).
@@ -404,7 +465,7 @@ window.Konten = (function () {
     return daftar.length ? "https://fonts.googleapis.com/css2?" + daftar.map(function (f) { return "family=" + f; }).join("&") + "&display=swap" : "";
   }
 
-  return { ELEMEN: ELEMEN, HURUF: HURUF, PRESET_TEMA: PRESET_TEMA, TEBAL: TEBAL, UTAMA_BAWAAN: UTAMA_BAWAAN, AKSEN_BAWAAN: AKSEN_BAWAAN,
+  return { ELEMEN: ELEMEN, ELEMEN_2027: ELEMEN_2027, KACA: KACA, IKON_KELOMPOK: IKON_KELOMPOK, ikonKelompok: ikonKelompok, namaTujuan: namaTujuan, TINGGI_FOTO: TINGGI_FOTO, tinggiFoto: tinggiFoto, HURUF: HURUF, PRESET_TEMA: PRESET_TEMA, TEBAL: TEBAL, UTAMA_BAWAAN: UTAMA_BAWAAN, AKSEN_BAWAAN: AKSEN_BAWAAN,
     rapikanGaya: rapikanGaya, rapikanButir: rapikanButir, punyaGaya: punyaGaya, periksaGaya: periksaGaya, cssGaya: cssGaya, alamatHuruf: alamatHuruf, kontras: kontras,
     isiTeks: isiTeks, polos: polos, alamatAman: alamatAman, bannerRingan: bannerRingan, luar: luar, salin: salin, rapikan: rapikan, slug: slug, statusJadwal: statusJadwal, dalamJadwal: dalamJadwal, hariIni: hariIni,
     PEMBERITAHUAN: PEMBERITAHUAN, rapikanButirPemberitahuan: rapikanButirPemberitahuan };

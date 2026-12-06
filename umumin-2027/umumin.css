@@ -1,0 +1,138 @@
+/* Umumin 2027 · tata letak beranda: panel navy berfoto di kiri berisi judul dan pengumuman,
+   kanan hanya berisi bilah cari dan papan kartu bersusun, satu kartu per kelompok layanan. */
+.rangka { display: grid; grid-template-columns: 360px minmax(0, 1fr); min-height: calc(100vh - 48px); }
+
+/* ---------- Panel ---------- */
+.panel { position: sticky; top: 0; align-self: start; height: 100vh; overflow-y: auto; isolation: isolate;
+  display: flex; flex-direction: column; gap: 22px; padding: 28px 24px; background: var(--navy); color: #fff; }
+:root[data-mode="gelap"] .panel { background: #0b2033; }
+/* Foto banner di dasar panel. Tepi atasnya dipudarkan dengan mask berkurva halus (banyak titik henti),
+   jadi foto larut ke warna panel tanpa garis batas. Tabir hanya menggelapkan dasar foto sedikit. */
+.panel-foto, .panel-tabir { position: absolute; left: 0; right: 0; bottom: 0; height: var(--foto-panel, 62%); z-index: -2; }
+.panel-foto { background: center / cover no-repeat;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, .03) 8%, rgba(0, 0, 0, .1) 15%, rgba(0, 0, 0, .22) 22%,
+    rgba(0, 0, 0, .38) 29%, rgba(0, 0, 0, .56) 36%, rgba(0, 0, 0, .73) 43%, rgba(0, 0, 0, .87) 50%, rgba(0, 0, 0, .96) 57%, #000 64%);
+  mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, .03) 8%, rgba(0, 0, 0, .1) 15%, rgba(0, 0, 0, .22) 22%,
+    rgba(0, 0, 0, .38) 29%, rgba(0, 0, 0, .56) 36%, rgba(0, 0, 0, .73) 43%, rgba(0, 0, 0, .87) 50%, rgba(0, 0, 0, .96) 57%, #000 64%); }
+.panel-tabir { z-index: -1; background: linear-gradient(to bottom, rgba(10, 35, 56, 0) 60%, rgba(10, 35, 56, .45) 100%); }
+:root[data-mode="gelap"] .panel-tabir { background: linear-gradient(to bottom, rgba(5, 16, 27, 0) 60%, rgba(5, 16, 27, .55) 100%); }
+.merek { display: block; align-self: flex-start; padding: 2px 0; color: #fff; font: 800 19px/1.1 var(--huruf); letter-spacing: -.02em; text-decoration: none; }
+.merek small { display: block; margin-top: 4px; color: #c9d8e4; font: 600 11px/1.4 var(--huruf); letter-spacing: .18em; }
+.panel h1 { margin: 0 0 8px; font-size: calc(26px * var(--s-judul, 1)); line-height: 1.12; letter-spacing: -.025em; }
+.panel-deskripsi { margin: 0; color: #dbe6ee; font-size: calc(14px * var(--s-deskripsi, 1)); }
+.panel :focus-visible { outline-color: var(--emas-terang); }
+/* Pengumuman di panel: kartu kaca matte. Latar navy tembus pandang yang mengaburkan foto di belakangnya,
+   dengan garis tepi terang yang jelas dan pita emas di kiri, jadi teks putih tetap kontras di atas bagian foto
+   yang terang sekalipun. Peramban tanpa backdrop-filter memakai latar navy yang lebih pekat. */
+.pengumuman h2 { margin: 0 0 10px; color: var(--emas-terang); font-size: 12px; letter-spacing: .15em; text-transform: uppercase; }
+.pengumuman-daftar { display: flex; flex-direction: column; gap: 10px; }
+.panel .info { padding: 14px 16px; border-radius: 12px;
+  /* Kepekatan kaca bisa dipilih di tab Tampilan admin (--kaca-a dan --kaca-b dari Konten.cssGaya). */
+  background: linear-gradient(160deg, var(--kaca-a, rgba(27, 77, 117, .7)), var(--kaca-b, rgba(10, 35, 56, .84)));
+  border: 1px solid rgba(255, 255, 255, .3); border-left: 4px solid var(--emas-terang);
+  box-shadow: 0 8px 24px rgba(5, 16, 27, .28), inset 0 1px 0 rgba(255, 255, 255, .16);
+  -webkit-backdrop-filter: blur(16px) saturate(1.15); backdrop-filter: blur(16px) saturate(1.15);
+  text-shadow: 0 1px 2px rgba(5, 16, 27, .45); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .panel .info { background: rgba(10, 35, 56, .9); }
+}
+.panel .info-topik { color: var(--emas-terang); }
+.panel .info-isi { color: #dbe6ee; }
+.panel .gerbang { margin-top: auto; justify-content: center; color: #0f3554; background: var(--emas-terang); }
+.panel .gerbang:hover { background: #ffe3a3; }
+
+/* ---------- Kanan ---------- */
+.kanan { display: flex; flex-direction: column; gap: 18px; min-width: 0; padding: 28px clamp(18px, 3vw, 40px) 24px; }
+.bilah { display: flex; align-items: flex-end; gap: 16px; }
+.bilah .cari { flex: 1; max-width: 640px; }
+.tanggal { margin: 0 0 14px auto; font-weight: 700; color: var(--emas-teks); white-space: nowrap; }
+.bilah .saklar-tema { color: var(--tinta); border-color: var(--garis-kuat); }
+.kanan > .status-cari { margin-top: -10px; }
+
+/* ---------- Papan kartu bersusun ---------- */
+.papan { columns: 3 300px; column-gap: 18px; }
+.kelompok { break-inside: avoid; display: block; width: 100%; margin: 0 0 18px; background: var(--kartu);
+  border: 1px solid var(--garis); border-radius: 16px; overflow: hidden; box-shadow: var(--bayang); }
+.kelompok[hidden] { display: none; }
+.kelompok-judul { display: flex; align-items: center; gap: 12px; margin: 0; padding: 14px 18px; font-size: calc(17px * var(--s-bagian, 1)); letter-spacing: -.01em;
+  background: var(--navy); color: #fff; }
+:root[data-mode="gelap"] .kelompok-judul { background: #1b4d75; }
+.kelompok-ikon { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 10px; background: rgba(255, 255, 255, .14); color: var(--emas-terang); }
+.kelompok-ikon svg { width: 20px; height: 20px; }
+.kelompok-jumlah { margin-left: auto; font-size: 13px; font-weight: 600; color: #c9d8e4; white-space: nowrap; }
+/* Arsip: tidak menjadi kartu, hanya lipatan kecil di bawah papan */
+.arsip-wadah .kelompok { margin: 0; background: none; border: 0; border-radius: 0; box-shadow: none; overflow: visible; }
+.arsip-wadah .kelompok + .kelompok { margin-top: 10px; }
+.arsip-lipat { background: transparent; border: 1px dashed var(--garis-kuat); border-radius: 12px; }
+:root .arsip-wadah .arsip-lipat > summary { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px 16px; cursor: pointer; list-style: none;
+  background: none; color: var(--tinta-lembut); font-size: 14px; font-weight: 700; }
+.arsip-lipat > summary::-webkit-details-marker { display: none; }
+.arsip-lipat > summary::after { order: 4; content: ""; width: 8px; height: 8px; margin-left: 6px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; rotate: 45deg; translate: 0 -2px; transition: rotate .15s; }
+.arsip-lipat[open] > summary::after { rotate: 225deg; translate: 0 2px; }
+.arsip-lipat > summary:hover { color: var(--tinta); }
+.arsip-lipat .kelompok-ikon { width: 28px; height: 28px; background: var(--garis); color: var(--tinta-lembut); }
+.arsip-lipat .kelompok-ikon svg { width: 16px; height: 16px; }
+.arsip-lipat .kelompok-jumlah { order: 3; margin-left: 0; background: none; padding: 0; color: var(--tinta-lembut); font-weight: 600; }
+.arsip-lipat .kelompok-jumlah::before { content: "("; } .arsip-lipat .kelompok-jumlah::after { content: ")"; }
+.arsip-lipat .layanan-daftar { border-top: 1px dashed var(--garis-kuat); }
+
+.layanan-daftar > li + li .layanan { border-top: 1px solid var(--garis); }
+.layanan { display: grid; grid-template-columns: minmax(0, 1fr) 18px; column-gap: 12px; align-items: center; padding: 12px 18px; min-height: 60px; }
+.layanan:hover { background: var(--hover); }
+.layanan-judul { grid-column: 1; font-size: calc(16px * var(--s-tj, 1)); line-height: 1.3; }
+.layanan-uraian { grid-column: 1; margin-top: 2px; line-height: 1.5; }
+.layanan-tujuan { display: contents; }
+.layanan-tujuan-nama { grid-column: 1; margin-top: 4px; font-size: 12px; font-weight: 700; color: var(--emas-teks); }
+.layanan-panah { grid-column: 2; grid-row: 1 / span 3; color: var(--tinta-lembut); }
+.kelompok.arsip .layanan-judul { color: var(--tinta-lembut); }
+/* Layanan utama: pita emas di tepi kiri dan lencana kecil di samping judul */
+.layanan.utama { box-shadow: inset 4px 0 0 var(--emas); background: var(--emas-muda); }
+.layanan.utama:hover { background: var(--hover); }
+.layanan-utama { display: inline-block; margin-left: 8px; padding: 1px 8px; border: 1px solid var(--emas-garis); border-radius: 999px; vertical-align: 2px;
+  color: var(--emas-teks); font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+
+.info-topik { margin: 0 0 2px; color: var(--emas-teks); font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.info-judul { margin: 0 0 4px; font-size: calc(15px * var(--s-ij, 1)); line-height: 1.35; }
+.info-isi { margin: 0; overflow-wrap: anywhere; color: var(--tinta-lembut); font-size: calc(14px * var(--s-ii, 1)); }
+/* Tanda sematkan: baris sendiri di atas topik */
+.info-semat { display: flex; align-items: center; gap: 4px; margin-bottom: 2px; }
+.info-semat svg { width: 14px; height: 14px; }
+/* Pengumuman lewat batas dilipat */
+.info-lain > summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; padding: 8px 14px; border-radius: 10px;
+  cursor: pointer; list-style: none; font-size: 14px; font-weight: 700; border: 1px dashed var(--garis-kuat); color: var(--tinta-lembut); }
+.info-lain > summary::-webkit-details-marker { display: none; }
+.info-lain > summary::after { content: ""; width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; rotate: 45deg; translate: 0 -2px; transition: rotate .15s; }
+.info-lain[open] > summary::after { rotate: 225deg; translate: 0 2px; }
+.info-lain-isi { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+.panel .info-lain > summary { border-color: rgba(255, 255, 255, .45); color: #fff; background: rgba(10, 35, 56, .55); }
+.panel .info-lain > summary:hover { background: rgba(10, 35, 56, .75); }
+@media (prefers-reduced-motion: reduce) { .info-lain > summary::after { transition: none; } }
+
+/* Salinan pengumuman untuk layar sempit (lihat e-panel-kartu.html) */
+.pengumuman-hp { display: none; }
+.pengumuman-hp h2 { margin: 0 0 10px; font-size: 18px; }
+.pengumuman-hp > div { display: flex; flex-direction: column; gap: 10px; }
+.pengumuman-hp .info { padding: 14px 16px; background: var(--emas-muda); border: 1px solid var(--emas-garis); border-left: 4px solid var(--emas); border-radius: 10px; }
+
+.kaki { margin-top: auto; padding-top: 14px; border-top: 1px solid var(--garis); }
+
+/* ---------- Layar sempit: panel menjadi kop, pengumuman pindah ke bawah daftar layanan ---------- */
+@media (max-width: 860px) {
+  .rangka { grid-template-columns: minmax(0, 1fr); }
+  .panel { min-width: 0; position: relative; height: auto; overflow: visible; gap: 14px; padding: 20px 16px 110px; }
+  /* Di kop HP foto lebih pendek; mask yang sama tetap memudarkan tepi atasnya ke warna panel. */
+  .panel-foto, .panel-tabir { height: 170px; }
+  .panel h1 { font-size: calc(24px * var(--s-judul, 1)); }
+  .panel-deskripsi { display: none; }
+  .panel .pengumuman { display: none; }
+  .pengumuman-hp { display: block; margin-top: 8px; }
+  body.sedang-cari .pengumuman-hp { display: none; }
+  .panel .gerbang { display: none; }
+  .kanan { padding: 20px 16px; }
+  .tanggal { display: none; }
+}
+@media (max-width: 600px) {
+  .bilah .cari label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .bilah .cari kbd { display: none; }
+  .layanan { padding: 12px 16px; }
+}
