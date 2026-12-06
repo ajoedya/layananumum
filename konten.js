@@ -276,8 +276,8 @@ window.Konten = (function () {
   var ELEMEN_2027 = [
     { id: "judul",     nama: "Judul panel",              panel: true,  sel: ".panel h1",              wajar: "26 px" },
     { id: "deskripsi", nama: "Deskripsi panel",          panel: true,  sel: ".panel-deskripsi",       wajar: "14 px" },
-    { id: "ij",        nama: "Judul pengumuman",         panel: true,  sel: ".panel .info-judul",     wajar: "15 px", latar: "#d0b67a" },
-    { id: "ii",        nama: "Isi pengumuman",           panel: true,  sel: ".panel .info-isi",       wajar: "14 px", latar: "#d0b67a" },
+    { id: "ij",        nama: "Judul pengumuman",         panel: true,  sel: ".panel .info-judul",     wajar: "15 px", latar: "#c9bd93" },
+    { id: "ii",        nama: "Isi pengumuman",           panel: true,  sel: ".panel .info-isi",       wajar: "14 px", latar: "#c9bd93" },
     { id: "bagian",    nama: "Judul kartu kelompok",     panel: true,  sel: ".kelompok-nama",         wajar: "17 px" },
     { id: "tj",        nama: "Judul layanan",            panel: false, sel: ".layanan-judul",         wajar: "16 px" },
     { id: "tu",        nama: "Uraian layanan",           panel: false, sel: ".layanan-uraian",        wajar: "14 px" },
@@ -424,7 +424,7 @@ window.Konten = (function () {
     });
     // Tema warna: hanya dibuat bila diubah dari bawaan.
     var u = d27 ? "" : g.tema.utama, a = d27 ? "" : g.tema.aksen, t = [], tg = [];
-    if (d27 && g.kaca === "pekat") v.push("--kaca-a:rgba(27, 77, 117, .86)", "--kaca-b:rgba(10, 35, 56, .94)", "--kuning-a:rgba(255, 239, 196, .96)", "--kuning-b:rgba(247, 214, 140, .94)");
+    if (d27 && g.kaca === "pekat") v.push("--kaca-a:rgba(27, 77, 117, .86)", "--kaca-b:rgba(10, 35, 56, .94)", "--kuning:rgba(233, 217, 166, .95)");
     if (u) {
       var panelTerang = u, panelGelap = skalaRgb(u, 0.62);
       t.push("--laut-tua:" + u, "--laut-hover:" + campur(u, "#ffffff", 0.14), "--tautan:" + campur(u, "#ffffff", 0.08),

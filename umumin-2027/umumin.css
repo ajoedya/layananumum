@@ -24,19 +24,19 @@
 .panel h1 { margin: 0 0 8px; font-size: calc(26px * var(--s-judul, 1)); line-height: 1.12; letter-spacing: -.025em; }
 .panel-deskripsi { margin: 0; color: #dbe6ee; font-size: calc(14px * var(--s-deskripsi, 1)); }
 .panel :focus-visible { outline-color: var(--emas-terang); }
-/* Pengumuman di panel: kartu kaca kuning matte. Latar emas muda tembus pandang mengaburkan foto di belakangnya,
-   dan teksnya navy, jadi tetap kontras di atas foto yang gelap maupun terang.
+/* Pengumuman di panel: kartu kaca kuning matte. Satu warna kuning pasir redup (tanpa gradasi) yang tembus pandang
+   mengaburkan foto di belakangnya, dan teksnya navy, jadi tetap kontras di atas foto yang gelap maupun terang.
    Peramban tanpa backdrop-filter memakai latar kuning yang lebih pekat. */
 .pengumuman h2 { margin: 0 0 10px; color: var(--emas-terang); font-size: 12px; letter-spacing: .15em; text-transform: uppercase; }
 .pengumuman-daftar { display: flex; flex-direction: column; gap: 10px; }
 .panel .info { padding: 14px 16px; border-radius: 12px; color: #0f3554;
-  /* Kepekatan kaca bisa dipilih di tab Tampilan admin (--kuning-a dan --kuning-b dari Konten.cssGaya). */
-  background: linear-gradient(160deg, var(--kuning-a, rgba(255, 239, 196, .88)), var(--kuning-b, rgba(247, 214, 140, .84)));
-  border: 1px solid rgba(255, 244, 214, .7); border-left: 4px solid #c8901c;
-  box-shadow: 0 8px 24px rgba(5, 16, 27, .3), inset 0 1px 0 rgba(255, 255, 255, .45);
-  -webkit-backdrop-filter: blur(16px) saturate(1.2); backdrop-filter: blur(16px) saturate(1.2); }
+  /* Kepekatan kaca bisa dipilih di tab Tampilan admin (--kuning dari Konten.cssGaya). */
+  background: var(--kuning, rgba(233, 217, 166, .86));
+  border: 1px solid rgba(255, 248, 225, .35); border-left: 4px solid #a8822f;
+  box-shadow: 0 6px 18px rgba(5, 16, 27, .22);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .panel .info { background: rgba(250, 222, 160, .95); }
+  .panel .info { background: rgb(233, 217, 166); }
 }
 .panel .info-topik { color: #5c3600; }
 .panel .info-judul { color: #0f3554; }
