@@ -23,213 +23,177 @@
 <script src="../banner.js"></script>
 <script src="banner-bengkel.js"></script>
 <link rel="stylesheet" href="pustaka/huruf/public-sans.css">
-<link rel="stylesheet" href="gaya.css">
+<link rel="stylesheet" href="../umumin-2027/inti.css">
+<link rel="stylesheet" href="../umumin-2027/umumin.css">
+<link rel="stylesheet" href="../umumin-2027/halaman.css">
 <style>
-/* Beranda Olah PDF memakai rangka beranda Layanan Subbagian Umum (dasar.css).
-   Foto panel dipasang di sini karena variabel --banner berisi alamat relatif
-   terhadap folder ini, dan ikut berganti bersama tema acak. */
-body { margin: 0; }
-.rk-foto { background: var(--banner) var(--banner-latar-posisi, center) / cover no-repeat; }
-</style>
-<link rel="stylesheet" href="../dasar.css">
-<link rel="stylesheet" href="../gerak.css">
-<style>
-/* Subjudul panel Olah PDF satu ukuran di bawah bawaan dasar.css (22px dan 19px di layar sempit). */
-body.rk-beranda .rk-panel h1 span { font-size: 19px; }
-@media (max-width: 560px) { body.rk-beranda .rk-panel h1 span { font-size: 17px; } }
-/* Perkakas tampil sebagai kartu: ikon besar di petak emas, nama, keterangan, dan ajakan "Buka".
-   Hanya untuk beranda Olah PDF (body.rk-beranda); .rk-baris di halaman lain tetap berupa daftar. */
-body.rk-beranda .rk-daftar {
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); gap: 14px;
-  background: none; border: 0; border-radius: 0; box-shadow: none; overflow: visible;
-}
-body.rk-beranda .rk-baris {
-  position: relative; display: grid; grid-template-columns: 52px minmax(0, 1fr); grid-template-rows: auto 1fr auto;
-  grid-template-areas: "ikon nomor" "uraian uraian" "buka buka"; gap: 14px 12px; align-items: start;
-  padding: 18px 18px 16px; border: 1px solid var(--garis); border-radius: 14px; background: var(--putih);
-  box-shadow: 0 1px 6px rgba(15,53,84,.05);
-  transition: border-color .16s ease, box-shadow .16s ease, transform .16s ease, background-color .16s ease;
-}
-body.rk-beranda .rk-baris.pertama { border-top: 1px solid var(--garis); }
-body.rk-beranda .rk-baris:hover { background: var(--putih); border-color: var(--emas-tua); box-shadow: 0 8px 22px rgba(15,53,84,.12); transform: translateY(-2px); }
-body.rk-beranda .rk-baris:focus-visible { outline: 3px solid var(--emas-tua); outline-offset: 3px; }
-body.rk-beranda .rk-ikon {
-  grid-area: ikon; display: block; width: 52px; height: 52px; padding: 11px; border-radius: 12px; box-sizing: border-box;
-  background: var(--emas-muda); color: var(--emas-tua); stroke-width: 1.9;
-}
-body.rk-beranda .rk-nomor { grid-area: nomor; justify-self: end; font-size: 13px; opacity: .85; }
-body.rk-beranda .rk-uraian { grid-area: uraian; gap: 4px; }
-body.rk-beranda .rk-uraian strong { font-size: 17px; }
-body.rk-beranda .rk-uraian span { font-size: 14px; }
-body.rk-beranda .rk-baris::after {
-  content: "Buka perkakas \2192"; grid-area: buka; color: var(--emas-teks); font-size: 13px; font-weight: 700; letter-spacing: .02em;
-}
-body.rk-beranda .rk-baris[hidden] { display: none; }
-/* Kelompok tanpa perkakas yang cocok disembunyikan saat mencari (display: flex di dasar.css mengalahkan [hidden]). */
-body.rk-beranda .rk-bagian[hidden] { display: none; }
-/* Kotak "Punya PDF?": seret berkas atau klik, lalu pilih perkakasnya. Saat berkas diseret ke mana pun di halaman,
-   kotak ini ikut menyala. */
-.rk-unggah {
-  display: flex; align-items: center; gap: 14px; padding: 16px 20px; border: 2px dashed var(--garis); border-radius: 14px;
-  background: var(--putih); color: var(--tinta-lembut); font-size: 15px; line-height: 1.5; cursor: pointer;
-  transition: border-color .16s ease, background-color .16s ease;
-}
-.rk-unggah strong { color: var(--biru-tua); }
-.rk-unggah svg { flex: none; width: 34px; height: 34px; padding: 6px; border-radius: 10px; box-sizing: border-box; background: var(--emas-muda);
-  color: var(--emas-tua); fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.rk-unggah:hover, body.rk-seret .rk-unggah { border-color: var(--emas-tua); background: var(--emas-muda); }
-.rk-unggah:focus-visible { outline: 3px solid var(--emas-tua); outline-offset: 3px; }
-.rk-terakhir { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: -4px; }
-.rk-terakhir[hidden] { display: none; }
-.rk-terakhir > span { color: var(--emas-teks); font-size: 12px; font-weight: 700; letter-spacing: .15em; text-transform: uppercase; margin-right: 4px; }
-.rk-terakhir a { display: inline-flex; align-items: center; min-height: 36px; padding: 4px 14px; border: 1px solid var(--garis); border-radius: 999px;
-  background: var(--putih); color: var(--biru-tua); font-size: 14px; font-weight: 600; text-decoration: none; }
-.rk-terakhir a:hover { border-color: var(--emas-tua); }
-.rk-terakhir a:focus-visible { outline: 3px solid var(--emas-tua); outline-offset: 2px; }
+/* Beranda Olah PDF berdesain Umumin 2027 (pola List / Index). Foto panel dari banner-bengkel.js (variabel --banner),
+   karena halaman ini sengaja tidak memuat isi beranda dari Apps Script. */
+.panel-foto { background-image: var(--banner); background-position: var(--banner-latar-posisi, center); }
+/* Menu kelompok di panel: kotak kaca, yang sedang dilihat bercincin emas. */
+.menu-kaca { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 8px 12px 8px 16px;
+  color: #fff; font-weight: 700; text-decoration: none; }
+.menu-kaca:hover { color: #fff; border-color: rgba(255, 255, 255, .6); }
+.menu-kaca[aria-current="true"] { border-color: var(--emas-terang); box-shadow: 0 0 0 2px var(--emas-terang), 0 8px 24px rgba(5, 16, 27, .28); }
+.menu-kaca b { min-width: 26px; padding: 2px 8px; border-radius: 8px; background: rgba(5, 16, 27, .5); font-size: 12px; text-align: center; font-variant-numeric: tabular-nums; }
+.menu-kaca[aria-current="true"] b { background: var(--emas-terang); color: #0f3554; text-shadow: none; }
+.aman { margin-top: 2px; }
+.aman p { color: #dbe6ee; font-size: 13px; }
+.aman strong { display: block; color: #fff; font-size: 14px; }
+/* Perkakas: ikon perkakas di petak emas, nama, keterangan, panah. */
+.kelompok .layanan.alat { grid-template-columns: 44px minmax(0, 1fr) 18px; column-gap: 14px; }
+.alat-ikon { grid-row: 1 / span 2; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--emas-muda); color: var(--emas-teks); }
+.alat-ikon svg { width: 28px; height: 28px; }
+.kelompok .layanan.alat .layanan-judul, .kelompok .layanan.alat .layanan-uraian { grid-column: 2; }
+.kelompok .layanan.alat .layanan-panah { grid-column: 3; grid-row: 1 / span 2; }
+.layanan-daftar { list-style: none; margin: 0; padding: 0; }
+.layanan-daftar li[hidden] { display: none; }
+.layanan-uraian { color: var(--tinta-lembut); font-size: 14px; }
+.layanan-judul { font-weight: 700; color: var(--tautan); }
+.seret { cursor: default; }
+.seret .tombol-utama { cursor: pointer; }
+.terakhir { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.terakhir[hidden] { display: none; }
+.terakhir > span { margin-right: 4px; color: var(--emas-teks); font-size: 12px; font-weight: 700; letter-spacing: .15em; text-transform: uppercase; }
+.terakhir a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border: 1px solid var(--garis-kuat); border-radius: 10px;
+  background: var(--kartu); color: var(--tinta); font-size: 14px; font-weight: 700; text-decoration: none; }
+.terakhir a:hover { border-color: var(--emas); }
+.papan-pdf { columns: 2 340px; column-gap: 18px; }
+.gerbang-kartu { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 18px; border: 1px solid var(--garis);
+  border-left: 4px solid var(--emas); border-radius: 16px; background: var(--kartu); color: var(--tinta); text-decoration: none; box-shadow: var(--bayang); }
+.gerbang-kartu small { display: block; color: var(--emas-teks); font-size: 12px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
+.gerbang-kartu strong { font-size: 16px; overflow-wrap: anywhere; }
+.gerbang-kartu > span:last-child { flex: none; color: var(--tautan); font-size: 14px; font-weight: 700; }
+.gerbang-kartu:hover { background: var(--hover); }
 /* Jendela pilihan perkakas setelah PDF dipilih atau dilepas. */
-.rk-pilih { width: min(720px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 22px 22px 18px; border: 0; border-radius: 16px;
-  background: var(--latar, var(--putih)); color: var(--tinta); box-shadow: 0 20px 50px rgba(5,16,27,.35); }
-.rk-pilih::backdrop { background: rgba(5,16,27,.55); }
-.rk-pilih h2 { margin: 0; color: var(--biru-tua); font-size: 22px; }
+.rk-pilih { width: min(720px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 22px 22px 18px; border: 1px solid var(--garis); border-radius: 16px;
+  background: var(--kartu); color: var(--tinta); box-shadow: 0 20px 50px rgba(5, 16, 27, .35); }
+.rk-pilih::backdrop { background: rgba(5, 16, 27, .55); }
+.rk-pilih h2 { margin: 0; font-size: 22px; }
 .rk-pilih p { margin: 4px 0 16px; color: var(--tinta-lembut); font-size: 14px; overflow-wrap: anywhere; }
 .rk-pilih-daftar { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
-.rk-pilih-daftar a { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 12px; border: 1px solid var(--garis); border-radius: 12px;
-  background: var(--putih); color: var(--biru-tua); font-size: 15px; font-weight: 700; text-decoration: none; }
-.rk-pilih-daftar a:hover { border-color: var(--emas-tua); }
-.rk-pilih-daftar a:focus-visible { outline: 3px solid var(--emas-tua); outline-offset: 2px; }
-.rk-pilih-daftar svg { flex: none; width: 34px; height: 34px; padding: 6px; border-radius: 9px; box-sizing: border-box; background: var(--emas-muda); color: var(--emas-tua); }
-.rk-pilih-batal { margin-top: 16px; min-height: 44px; padding: 8px 20px; border: 1px solid var(--garis); border-radius: 10px; background: transparent;
-  color: var(--tinta); font: 600 15px var(--huruf-isi, inherit); cursor: pointer; }
-.rk-pilih-batal:focus-visible { outline: 3px solid var(--emas-tua); outline-offset: 2px; }
-@media (max-width: 560px) {
-  .rk-unggah { padding: 14px 16px; font-size: 14px; }
-  .rk-pilih-daftar { grid-template-columns: 1fr; }
-}
-@media (max-width: 560px) {
-  /* Di ponsel kartu menyamping: ikon di kiri, teks di kanan, supaya keterangan tetap terbaca utuh. */
-  body.rk-beranda .rk-daftar { grid-template-columns: 1fr; gap: 10px; }
-  body.rk-beranda .rk-baris {
-    grid-template-columns: 46px minmax(0, 1fr) auto; grid-template-rows: auto auto;
-    grid-template-areas: "ikon uraian nomor" "ikon buka buka"; gap: 6px 14px; padding: 14px 14px 13px;
-  }
-  body.rk-beranda .rk-baris .rk-ikon { display: block; width: 46px; height: 46px; padding: 10px; }
-  body.rk-beranda .rk-nomor { align-self: start; }
-}
-@media (prefers-reduced-motion: reduce) {
-  body.rk-beranda .rk-baris { transition: none; }
-  body.rk-beranda .rk-baris:hover { transform: none; }
-}
+.rk-pilih-daftar a { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 12px; border: 1px solid var(--garis-kuat); border-radius: 12px;
+  background: var(--kartu); color: var(--tinta); font-size: 15px; font-weight: 700; text-decoration: none; }
+.rk-pilih-daftar a:hover { border-color: var(--emas); background: var(--hover); }
+.rk-pilih-daftar svg { flex: none; width: 34px; height: 34px; padding: 4px; border-radius: 9px; box-sizing: border-box; background: var(--emas-muda); color: var(--emas-teks); }
+.rk-pilih-batal { margin-top: 16px; min-height: 44px; padding: 0 20px; border: 1px solid var(--garis-kuat); border-radius: 10px; background: transparent;
+  color: var(--tinta); font: 700 15px var(--huruf); cursor: pointer; }
+@media (max-width: 860px) { .panel nav.kaca-daftar { display: none; } }
+@media (max-width: 560px) { .rk-pilih-daftar { grid-template-columns: 1fr; } }
 </style>
-<script src="../gerak.js"></script>
-<link rel="stylesheet" href="../umumin-2027/rangka-rk.css">
 </head>
 <body class="rk-beranda">
-<a class="lewati-konten" href="#konten">Lewati navigasi</a>
-<div class="rk">
-  <aside class="rk-panel rk-bingkai" aria-labelledby="judul-utama">
-   <div class="rk-dalam">
-    <div class="rk-foto" data-banner-tema role="img" aria-label="Pemandangan teluk saat matahari terbenam dengan perbukitan, gedung kota, dermaga, kilang, dan kapal"></div>
-    <div class="rk-tabir" aria-hidden="true"></div>
-    <a class="merek-27" href="../">Subbagian Umum<small>KPKNL BALIKPAPAN</small></a>
-    <a class="rk-kembali" href="../"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 18l-6-6 6-6"/></svg>Layanan Umum</a>
-    <p class="rk-label">Olah / PDF / Bubuhan BPP</p>
-    <h1 id="judul-utama">Olah PDF <span>Berkas diolah secara luring pada <i>browser</i> dan aman untuk dokumen kedinasan!</span></h1>
-    <nav class="rk-kelompok" id="menuKelompok" aria-label="Kelompok perkakas"><a href="#susun">Susun halaman <b>2</b></a><a href="#format">Ubah format <b>3</b></a><a href="#tandai">Sunting dan tandai <b>3</b></a><a href="#optimasi">Optimasi <b>2</b></a><a href="#keamanan">Keamanan <b>2</b></a></nav>
-    <p class="rk-ket">KPKNL BALIKPAPAN</p>
-   </div>
+<!-- Beranda Olah PDF (kelas rk-beranda membuat bersama.js tidak memasang menu perkakas), desain Umumin 2027: panel navy berfoto dengan menu kelompok kaca, lalu area seret berkas,
+     cari perkakas, dan satu kartu per kelompok perkakas. Berkas tidak pernah diunggah: PDF yang dilepas dititipkan
+     di IndexedDB peramban (Bersama.titipkan) lalu diteruskan ke perkakas yang dipilih. -->
+<a class="lewati" href="#konten">Langsung ke daftar perkakas</a>
+<div class="rangka">
+  <aside class="panel" aria-labelledby="judul-utama">
+    <div class="panel-foto" data-banner-tema role="img" aria-label="Foto Teluk Balikpapan"></div>
+    <div class="panel-tabir" aria-hidden="true"></div>
+    <a class="merek" href="../">Subbagian Umum<small>KPKNL BALIKPAPAN</small></a>
+    <a class="kembali" href="../"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"/></svg>Semua layanan</a>
+    <div class="panel-judul">
+      <h1 id="judul-utama">Olah PDF</h1>
+      <p class="panel-deskripsi">Gabung, pecah, ubah format, tandai, kompres, dan kunci PDF. Berkas diolah di peramban ini, aman untuk dokumen kedinasan.</p>
+    </div>
+    <nav class="kaca-daftar" id="menuKelompok" aria-label="Kelompok perkakas"><a class="kaca menu-kaca" href="#susun"><span>Susun halaman</span><b>2</b></a><a class="kaca menu-kaca" href="#format"><span>Ubah format</span><b>3</b></a><a class="kaca menu-kaca" href="#tandai"><span>Sunting dan tandai</span><b>3</b></a><a class="kaca menu-kaca" href="#optimasi"><span>Optimasi</span><b>2</b></a><a class="kaca menu-kaca" href="#keamanan"><span>Keamanan</span><b>2</b></a></nav>
+    <div class="kaca aman sembunyi-hp"><p><strong>Berkas tidak pernah diunggah</strong>Semua diproses di perangkat ini dan tetap bisa dipakai tanpa internet setelah sekali dibuka.</p></div>
   </aside>
 
-  <main id="konten" class="rk-isi">
-    <div class="rk-alat">
-      <form class="rk-cari" role="search" id="cariPerkakas">
-        <label for="cariAlat" class="sr-only">Cari perkakas PDF</label>
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input type="search" id="cariAlat" name="q" autocomplete="off" placeholder="Contoh: gabung, watermark, Word">
-        <button type="button" class="rk-hapus" id="hapusCari" aria-label="Hapus pencarian" title="Hapus pencarian" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  <div class="kanan">
+    <header class="bilah">
+      <form class="cari" role="search" id="formCari">
+        <label for="cariAlat">Cari perkakas</label>
+        <div class="cari-kotak">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input type="search" id="cariAlat" name="q" autocomplete="off" placeholder="Contoh: gabung, kompres, Word, tanda tangan" aria-describedby="jumlahAlat">
+          <kbd aria-hidden="true">/</kbd>
+        </div>
       </form>
-      <button type="button" class="menu-mode" data-tombol-mode aria-pressed="false" aria-label="Ganti tampilan terang atau gelap" title="Ganti tampilan">
+      <button type="button" class="saklar-tema" data-tombol-mode aria-pressed="false" aria-label="Ganti ke tampilan gelap" title="Tampilan gelap">
         <svg class="ikon-bulan" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>
         <svg class="ikon-matahari" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
       </button>
-    </div>
-    <p class="sr-only" id="jumlahAlat" role="status" aria-live="polite">12 perkakas tersedia</p>
+    </header>
+    <p class="status-cari" id="jumlahAlat" role="status" aria-live="polite">12 perkakas tersedia</p>
 
-    <div class="rk-unggah" id="unggahBeranda" role="button" tabindex="0" aria-describedby="ketUnggah">
-      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5"/><path d="M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>
-      <span><strong>Punya PDF?</strong> <span id="ketUnggah">Seret ke sini atau klik untuk memilih, lalu pilih perkakasnya.</span></span>
-    </div>
-    <input type="file" id="berkasBeranda" accept="application/pdf,.pdf" multiple hidden>
-    <nav class="rk-terakhir" id="terakhir" aria-label="Perkakas terakhir dipakai" hidden><span>Terakhir dipakai</span></nav>
+    <main id="konten" style="display:flex;flex-direction:column;gap:18px">
+      <section class="seret" id="unggahBeranda" aria-labelledby="judulSeret">
+        <span class="seret-ikon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M12 11v6M9 14l3-3 3 3"/></svg></span>
+        <div><h2 id="judulSeret">Punya PDF?</h2><p>Seret ke halaman ini atau pilih berkasnya, lalu pilih perkakas.</p></div>
+        <input type="file" id="berkasBeranda" accept="application/pdf,.pdf" multiple class="sr-only">
+        <label class="tombol-utama" for="berkasBeranda">Pilih berkas</label>
+      </section>
+      <nav class="terakhir" id="terakhir" aria-label="Perkakas terakhir dipakai" hidden><span>Terakhir dipakai</span></nav>
 
-    <section class="rk-bagian" id="susun" aria-labelledby="j-susun">
-      <h2 id="j-susun">Susun halaman</h2>
-      <div class="rk-daftar">
-        <a class="rk-baris editorial-kartu" href="gabung-pecah" data-cari="gabung susun pecah pisah ekstrak ambil halaman urut putar hapus nomor"><span class="rk-nomor">01</span><span class="rk-uraian"><strong>Gabung/Pecah</strong><span>Gabungkan, susun, ambil halaman tertentu, atau pecah per halaman.</span></span><svg class="rk-ikon" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7.5h6l3 3v14h-9z"/><path d="M19.5 7.5h6l3 3v14h-9z"/><path d="M14.6 12.5l2.2 2.2-2.2 2.2M17.4 17.8l-2.2 2.2 2.2 2.2"/></g></svg></a>
-        <a class="rk-baris editorial-kartu" href="pengubah-uk" data-cari="ubah ukuran kertas a4 f4 legal halaman"><span class="rk-nomor">02</span><span class="rk-uraian"><strong>Ubah Ukuran Kertas</strong><span>Sesuaikan ukuran halaman PDF dengan kebutuhan.</span></span><svg class="rk-ikon" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 4.5h10v13h-10z" stroke-dasharray="2 2.2"/><path d="M12 11h11l5 5v12.5H12z"/><path d="M23 11v5h5"/><path d="M16.5 15.5l4 4M20.5 16.2v3.3h-3.3"/></g></svg></a>
+      <h2 class="sr-only">Semua perkakas</h2>
+      <div class="papan papan-pdf">
+      <section class="kelompok" id="susun" aria-labelledby="j-susun">
+        <h2 class="kelompok-judul" id="j-susun"><span class="kelompok-ikon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span><span class="kelompok-nama">Susun halaman</span><span class="kelompok-jumlah">2 perkakas</span></h2>
+        <ul class="layanan-daftar">
+          <li><a class="layanan alat" href="gabung-pecah" data-cari="gabung susun pecah pisah ekstrak ambil halaman urut putar hapus nomor"><span class="alat-ikon"><svg class="alat-svg" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7.5h6l3 3v14h-9z"/><path d="M19.5 7.5h6l3 3v14h-9z"/><path d="M14.6 12.5l2.2 2.2-2.2 2.2M17.4 17.8l-2.2 2.2 2.2 2.2"/></g></svg></span><span class="layanan-judul">Gabung/Pecah</span><span class="layanan-uraian">Gabungkan, susun, ambil halaman tertentu, atau pecah per halaman.</span><span class="layanan-panah"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></span></a></li>
+          <li><a class="layanan alat" href="pengubah-uk" data-cari="ubah ukuran kertas a4 f4 legal halaman"><span class="alat-ikon"><svg class="alat-svg" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 4.5h10v13h-10z" stroke-dasharray="2 2.2"/><path d="M12 11h11l5 5v12.5H12z"/><path d="M23 11v5h5"/><path d="M16.5 15.5l4 4M20.5 16.2v3.3h-3.3"/></g></svg></span><span class="layanan-judul">Ubah Ukuran Kertas</span><span class="layanan-uraian">Sesuaikan ukuran halaman PDF dengan kebutuhan.</span><span class="layanan-panah"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></span></a></li>
+        </ul>
+      </section>
+      <section class="kelompok" id="format" aria-labelledby="j-format">
+        <h2 class="kelompok-judul" id="j-format"><span class="kelompok-ikon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 7h10l-3-3M17 17H7l3 3"/></svg></span><span class="kelompok-nama">Ubah format</span><span class="kelompok-jumlah">3 perkakas</span></h2>
+        <ul class="layanan-daftar">
+          <li><a class="layanan alat" href="gambar" data-cari="pdf gambar jpg png konversi foto"><span class="alat-ikon"><svg class="alat-svg" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4.5h10l5.5 5.5v17.5H9z"/><path d="M19 4.5V10h5.5"/><path d="M11.5 24l4-4.5 2.5 2.5 2-2 2.5 4"/><circle cx="14.5" cy="15" r="1.6"/></g></svg></span><span class="layanan-judul">PDF &amp; Gambar</span><span class="layanan-uraian">Ubah halaman PDF ke JPG atau susun gambar jadi PDF.</span><span class="layanan-panah"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></span></a></li>
+          <li><a class="layanan alat" href="word" data-cari="pdf ke word docx ocr pindai konversi"><span class="alat-ikon"><svg class="alat-svg" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5h8l3 3V25H4z"/><path d="M7 14h5M7 17.5h5M7 21h3"/><path d="M16.5 17h5.5M19.5 14.5l2.5 2.5-2.5 2.5"/><path d="M24 9.5h4.5V25H24"/></g></svg></span><span class="layanan-judul">PDF ke Word</span><span class="layanan-uraian">Konversi menjadi dokumen Word, termasuk hasil pindaian.</span><span class="layanan-panah"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></span></a></li>
+          <li><a class="layanan alat" href="pdf-excel" data-cari="excel xlsx tabel csv sheet spreadsheet konversi ocr"><span class="alat-ikon"><svg class="alat-svg" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4.5h11l5.5 5.5v18H9zM20 4.5V10h5.5M12.5 15h10M12.5 19h10M12.5 23h10M17.5 13v12"/></g></svg></span><span class="layanan-judul">PDF ke Excel</span><span class="layanan-uraian">Ekstrak tabel PDF dan hasil pindaian menjadi Excel.</span><span class="layanan-panah"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></span></a></li>
+        </ul>
+      </section>
+      <section class="kelompok" id="tandai" aria-labelledby="j-tandai">
+        <h2 class="kelompok-judul" id="j-tandai"><span class="kelompok-ikon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></span><span class="kelompok-nama">Sunting dan tandai</span><span class="kelompok-jumlah">3 perkakas</span></h2>
+        <ul class="layanan-daftar">
+          <li><a class="layanan alat" href="koreksi" data-cari="edit teks konten koreksi sunting isi gambar stabilo coret catatan pdf"><span class="alat-ikon"><svg class="alat-svg" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4.5h10l5.5 5.5v17.5H9z"/><path d="M19 4.5V10h5.5"/><path d="M12.5 15h5M12.5 19h3"/><path d="M20.5 16v8M19 16h3M19 24h3"/></g></svg></span><span class="layanan-judul">Edit Konten PDF</span><span class="layanan-uraian">Ubah teks, sisipkan gambar dan bentuk, atau beri stabilo dan catatan.</span><span class="layanan-panah"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></span></a></li>
+          <li><a class="layanan alat" href="tanda-air" data-cari="watermark tanda air salinan konsep"><span class="alat-ikon"><svg class="alat-svg" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4.5h10l5.5 5.5v17.5H9z"/><path d="M19 4.5V10h5.5"/><path d="M12 22.5l8-8M14.5 25l7-7" stroke-dasharray="2 2.2"/></g></svg></span><span class="layanan-judul">Watermark</span><span class="layanan-uraian">Tambahkan tulisan seperti SALINAN atau KONSEP.</span><span class="layanan-panah"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></span></a></li>
+          <li><a class="layanan alat" href="penanda" data-cari="penanda tte elektronik tandatangan tanda tangan"><span class="alat-ikon"><svg class="alat-svg" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4.5h10l5.5 5.5v17.5H9z"/><path d="M19 4.5V10h5.5"/><path d="M12 22c1.5-3 2.5-5 3.2-2.8.5 1.6 1.3 2.8 2.6.6.8-1.3 1.7-.8 3.2.2"/><path d="M12 25h9"/></g></svg></span><span class="layanan-judul">Penanda TTE</span><span class="layanan-uraian">Tambahkan penanda tulisan tanda tangan elektronik.</span><span class="layanan-panah"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></span></a></li>
+        </ul>
+      </section>
+      <section class="kelompok" id="optimasi" aria-labelledby="j-optimasi">
+        <h2 class="kelompok-judul" id="j-optimasi"><span class="kelompok-ikon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 14l4-4 4 4 8-8M14 6h6v6"/></svg></span><span class="kelompok-nama">Optimasi</span><span class="kelompok-jumlah">2 perkakas</span></h2>
+        <ul class="layanan-daftar">
+          <li><a class="layanan alat" href="kompres" data-cari="kompres kecilkan perkecil ukuran berkas hemat optimasi"><span class="alat-ikon"><svg class="alat-svg" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4.5h10l5.5 5.5v17.5H9z"/><path d="M19 4.5V10h5.5"/><path d="M16.75 12.5v4.2M14.6 14.6l2.15 2.15 2.15-2.15M16.75 25.5v-4.2M14.6 23.4l2.15-2.15 2.15 2.15"/></g></svg></span><span class="layanan-judul">Kompres PDF</span><span class="layanan-uraian">Perkecil ukuran berkas, teks tetap utuh dan bisa dicari.</span><span class="layanan-panah"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></span></a></li>
+          <li><a class="layanan alat" href="rapikan-ocr" data-cari="ocr rapikan scan pindai luruskan miring crop kontras bintik searchable"><span class="alat-ikon"><svg class="alat-svg" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5H5v7M24 5h3v7M8 27H5v-7M24 27h3v-7M11 12h10M11 17h10M11 22h6"/></g></svg></span><span class="layanan-judul">Rapikan &amp; OCR PDF</span><span class="layanan-uraian">Luruskan, bersihkan scan, dan jadikan teks bisa dicari.</span><span class="layanan-panah"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></span></a></li>
+        </ul>
+      </section>
+      <section class="kelompok" id="keamanan" aria-labelledby="j-keamanan">
+        <h2 class="kelompok-judul" id="j-keamanan"><span class="kelompok-ikon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><span class="kelompok-nama">Keamanan</span><span class="kelompok-jumlah">2 perkakas</span></h2>
+        <ul class="layanan-daftar">
+          <li><a class="layanan alat" href="kunci" data-cari="kunci buka password kata sandi sandi proteksi protect unprotect enkripsi izin cetak salin keamanan"><span class="alat-ikon"><svg class="alat-svg" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4.5h10l5.5 5.5v17.5H9z"/><path d="M19 4.5V10h5.5"/><rect x="12.5" y="18" width="8.5" height="6.5" rx="1.2"/><path d="M14.3 18v-2a2.45 2.45 0 0 1 4.9 0v2"/></g></svg></span><span class="layanan-judul">Kunci PDF</span><span class="layanan-uraian">Beri kata sandi dan batasi izin, atau buka kunci berkas.</span><span class="layanan-panah"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></span></a></li>
+          <li><a class="layanan alat" href="metadata" data-cari="metadata hapus bersihkan exif xmp judul penulis tanggal privasi"><span class="alat-ikon"><svg class="alat-svg" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4.5h11l5.5 5.5v18H9zM20 4.5V10h5.5M12 15h10M12 19h7M12 23h5M20 22l2 2 4-5"/></g></svg></span><span class="layanan-judul">Pembersih Metadata</span><span class="layanan-uraian">Periksa dan hapus informasi pembuat serta metadata XMP.</span><span class="layanan-panah"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></span></a></li>
+        </ul>
+      </section>
       </div>
-    </section>
-    <section class="rk-bagian" id="format" aria-labelledby="j-format">
-      <h2 id="j-format">Ubah format</h2>
-      <div class="rk-daftar">
-        <a class="rk-baris editorial-kartu" href="gambar" data-cari="pdf gambar jpg png konversi foto"><span class="rk-nomor">03</span><span class="rk-uraian"><strong>PDF &amp; Gambar</strong><span>Ubah halaman PDF ke JPG atau susun gambar jadi PDF.</span></span><svg class="rk-ikon" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4.5h10l5.5 5.5v17.5H9z"/><path d="M19 4.5V10h5.5"/><path d="M11.5 24l4-4.5 2.5 2.5 2-2 2.5 4"/><circle cx="14.5" cy="15" r="1.6"/></g></svg></a>
-        <a class="rk-baris editorial-kartu" href="word" data-cari="pdf ke word docx ocr pindai konversi"><span class="rk-nomor">04</span><span class="rk-uraian"><strong>PDF ke Word</strong><span>Konversi menjadi dokumen Word, termasuk hasil pindaian.</span></span><svg class="rk-ikon" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5h8l3 3V25H4z"/><path d="M7 14h5M7 17.5h5M7 21h3"/><path d="M16.5 17h5.5M19.5 14.5l2.5 2.5-2.5 2.5"/><path d="M24 9.5h4.5V25H24"/></g></svg></a>
-        <a class="rk-baris editorial-kartu" href="pdf-excel" data-cari="excel xlsx tabel csv sheet spreadsheet konversi ocr"><span class="rk-nomor">05</span><span class="rk-uraian"><strong>PDF ke Excel</strong><span>Ekstrak tabel PDF dan hasil pindaian menjadi Excel.</span></span><svg class="rk-ikon" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4.5h11l5.5 5.5v18H9zM20 4.5V10h5.5M12.5 15h10M12.5 19h10M12.5 23h10M17.5 13v12"/></g></svg></a>
-      </div>
-    </section>
-    <section class="rk-bagian" id="tandai" aria-labelledby="j-tandai">
-      <h2 id="j-tandai">Sunting dan tandai</h2>
-      <div class="rk-daftar">
-        <a class="rk-baris editorial-kartu" href="koreksi" data-cari="edit teks konten koreksi sunting isi gambar stabilo coret catatan pdf"><span class="rk-nomor">06</span><span class="rk-uraian"><strong>Edit Konten PDF</strong><span>Ubah teks, sisipkan gambar dan bentuk, atau beri stabilo dan catatan.</span></span><svg class="rk-ikon" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4.5h10l5.5 5.5v17.5H9z"/><path d="M19 4.5V10h5.5"/><path d="M12.5 15h5M12.5 19h3"/><path d="M20.5 16v8M19 16h3M19 24h3"/></g></svg></a>
-        <a class="rk-baris editorial-kartu" href="tanda-air" data-cari="watermark tanda air salinan konsep"><span class="rk-nomor">07</span><span class="rk-uraian"><strong>Watermark</strong><span>Tambahkan tulisan seperti SALINAN atau KONSEP.</span></span><svg class="rk-ikon" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4.5h10l5.5 5.5v17.5H9z"/><path d="M19 4.5V10h5.5"/><path d="M12 22.5l8-8M14.5 25l7-7" stroke-dasharray="2 2.2"/></g></svg></a>
-        <a class="rk-baris editorial-kartu" href="penanda" data-cari="penanda tte elektronik tandatangan tanda tangan"><span class="rk-nomor">08</span><span class="rk-uraian"><strong>Penanda TTE</strong><span>Tambahkan penanda tulisan tanda tangan elektronik.</span></span><svg class="rk-ikon" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4.5h10l5.5 5.5v17.5H9z"/><path d="M19 4.5V10h5.5"/><path d="M12 22c1.5-3 2.5-5 3.2-2.8.5 1.6 1.3 2.8 2.6.6.8-1.3 1.7-.8 3.2.2"/><path d="M12 25h9"/></g></svg></a>
-      </div>
-    </section>
-    <section class="rk-bagian" id="optimasi" aria-labelledby="j-optimasi">
-      <h2 id="j-optimasi">Optimasi</h2>
-      <div class="rk-daftar">
-        <a class="rk-baris editorial-kartu" href="kompres" data-cari="kompres kecilkan perkecil ukuran berkas hemat optimasi"><span class="rk-nomor">09</span><span class="rk-uraian"><strong>Kompres PDF</strong><span>Perkecil ukuran berkas, teks tetap utuh dan bisa dicari.</span></span><svg class="rk-ikon" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4.5h10l5.5 5.5v17.5H9z"/><path d="M19 4.5V10h5.5"/><path d="M16.75 12.5v4.2M14.6 14.6l2.15 2.15 2.15-2.15M16.75 25.5v-4.2M14.6 23.4l2.15-2.15 2.15 2.15"/></g></svg></a>
-        <a class="rk-baris editorial-kartu" href="rapikan-ocr" data-cari="ocr rapikan scan pindai luruskan miring crop kontras bintik searchable"><span class="rk-nomor">10</span><span class="rk-uraian"><strong>Rapikan &amp; OCR PDF</strong><span>Luruskan, bersihkan scan, dan jadikan teks bisa dicari.</span></span><svg class="rk-ikon" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5H5v7M24 5h3v7M8 27H5v-7M24 27h3v-7M11 12h10M11 17h10M11 22h6"/></g></svg></a>
-      </div>
-    </section>
+      <p class="pj-kosong" id="alatKosong" hidden>Tidak ada perkakas yang cocok. Coba kata lain, misalnya gabung, kompres, atau Word.</p>
 
-    <section class="rk-bagian" id="keamanan" aria-labelledby="j-keamanan">
-      <h2 id="j-keamanan">Keamanan</h2>
-      <div class="rk-daftar">
-        <a class="rk-baris editorial-kartu" href="kunci" data-cari="kunci buka password kata sandi sandi proteksi protect unprotect enkripsi izin cetak salin keamanan"><span class="rk-nomor">11</span><span class="rk-uraian"><strong>Kunci PDF</strong><span>Beri kata sandi dan batasi izin, atau buka kunci berkas.</span></span><svg class="rk-ikon" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4.5h10l5.5 5.5v17.5H9z"/><path d="M19 4.5V10h5.5"/><rect x="12.5" y="18" width="8.5" height="6.5" rx="1.2"/><path d="M14.3 18v-2a2.45 2.45 0 0 1 4.9 0v2"/></g></svg></a>
-        <a class="rk-baris editorial-kartu" href="metadata" data-cari="metadata hapus bersihkan exif xmp judul penulis tanggal privasi"><span class="rk-nomor">12</span><span class="rk-uraian"><strong>Pembersih Metadata</strong><span>Periksa dan hapus informasi pembuat serta metadata XMP.</span></span><svg class="rk-ikon" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4.5h11l5.5 5.5v18H9zM20 4.5V10h5.5M12 15h10M12 19h7M12 23h5M20 22l2 2 4-5"/></g></svg></a>
-      </div>
-    </section>
+      <a class="gerbang-kartu" href="https://s.kemenkeu.go.id/GerbangInternal" target="_blank" rel="noopener">
+        <span><small>Subbagian Umum</small><strong>s.kemenkeu.go.id/<wbr>GerbangInternal</strong><span class="sr-only"> (membuka tab baru)</span></span>
+        <span>Buka <span aria-hidden="true">↗</span></span>
+      </a>
 
-    <p class="rk-kosong" id="alatKosong" hidden>Tidak ada perkakas yang cocok. Coba kata kunci lain.</p>
+      <dialog class="rk-pilih" id="pilihPerkakas" aria-labelledby="judulPilih">
+        <h2 id="judulPilih">Mau diapakan?</h2>
+        <p id="ketPilih"></p>
+        <div class="rk-pilih-daftar" id="daftarPilih"></div>
+        <button type="button" class="rk-pilih-batal" id="batalPilih">Batal</button>
+      </dialog>
+    </main>
 
-    <a class="rk-gerbang" href="https://s.kemenkeu.go.id/GerbangInternal" target="_blank" rel="noopener">
-      <span><small>Subbagian Umum</small><strong>s.kemenkeu.go.id/<wbr>GerbangInternal</strong><span class="sr-only"> (membuka tab baru)</span></span>
-      <span>Buka <span aria-hidden="true">↗</span></span>
-    </a>
-
-    <dialog class="rk-pilih" id="pilihPerkakas" aria-labelledby="judulPilih">
-      <h2 id="judulPilih">Mau diapakan?</h2>
-      <p id="ketPilih"></p>
-      <div class="rk-pilih-daftar" id="daftarPilih"></div>
-      <button type="button" class="rk-pilih-batal" id="batalPilih">Batal</button>
-    </dialog>
-
-    <footer>
-      <span>KPKNL Balikpapan · Berintegritas dalam Tugas, Prima dalam Pelayanan.</span>
-      <span class="kredit">Claude <svg class="kredit-hati" viewBox="0 0 24 24" width="14" height="14" role="img" aria-label="cinta"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 5 6.4 5c2 0 3.6 1.1 4.6 2.6l1 1.4 1-1.4C14 6.1 15.6 5 17.6 5 21 5 23.1 8.4 21.6 11.8 19.5 16.4 12 21 12 21z"/></svg></span>
-    </footer>
-  </main>
+    <footer class="kaki"><span>Semua berkas diproses di peramban Anda. KPKNL Balikpapan.</span><span class="kredit">Claude</span></footer>
+  </div>
 </div>
 
 <script src="bersama.js"></script>
 <script>
 (function () {
   "use strict";
-  var form = document.getElementById("cariPerkakas");
+  var form = document.getElementById("formCari");
   var input = document.getElementById("cariAlat");
-  var hapus = document.getElementById("hapusCari");
-  var baris = Array.prototype.slice.call(document.querySelectorAll(".rk-baris"));
-  var bagian = Array.prototype.slice.call(document.querySelectorAll(".rk-bagian"));
+  var baris = Array.prototype.slice.call(document.querySelectorAll("a.layanan.alat"));
+  var bagian = Array.prototype.slice.call(document.querySelectorAll("section.kelompok"));
   var status = document.getElementById("jumlahAlat");
   var kosong = document.getElementById("alatKosong");
 
@@ -238,23 +202,18 @@ body.rk-beranda .rk-bagian[hidden] { display: none; }
     var terlihat = 0;
     baris.forEach(function (b) {
       var cocok = !kata || (b.textContent + " " + b.dataset.cari).toLocaleLowerCase("id").indexOf(kata) !== -1;
-      b.hidden = !cocok;
+      b.parentNode.hidden = !cocok;
       if (cocok) terlihat++;
     });
     bagian.forEach(function (s) {
-      var tampak = s.querySelectorAll(".rk-baris:not([hidden])");
-      s.hidden = tampak.length === 0;
-      s.querySelectorAll(".rk-baris").forEach(function (b) { b.classList.remove("pertama"); });
-      if (tampak.length) tampak[0].classList.add("pertama");
+      s.hidden = !s.querySelector("li:not([hidden])");
     });
-    hapus.hidden = !input.value;
     status.textContent = kata ? terlihat + " dari " + baris.length + " perkakas cocok" : baris.length + " perkakas tersedia";
     kosong.hidden = terlihat > 0;
   }
   form.addEventListener("submit", function (e) { e.preventDefault(); cari(); });
   input.addEventListener("input", cari);
   input.addEventListener("keydown", function (e) { if (e.key === "Escape" && input.value) { input.value = ""; cari(); } });
-  hapus.addEventListener("click", function () { input.value = ""; cari(); input.focus(); });
 
   /* ---------- Punya PDF? ----------
      PDF yang dipilih atau dilepas di halaman ini dititipkan di peramban (IndexedDB, bukan server) lalu diteruskan ke
@@ -264,11 +223,11 @@ body.rk-beranda .rk-bagian[hidden] { display: none; }
   var dialog = document.getElementById("pilihPerkakas");
   var daftarPilih = document.getElementById("daftarPilih");
   var titipan = [];
-  function namaKartu(a) { return a.querySelector("strong").textContent; }
+  function namaKartu(a) { return a.querySelector(".layanan-judul").textContent; }
   baris.forEach(function (a) {
     var pilih = document.createElement("a");
     pilih.href = a.getAttribute("href");
-    var ikon = a.querySelector(".rk-ikon");
+    var ikon = a.querySelector(".alat-svg");
     if (ikon) pilih.appendChild(ikon.cloneNode(true));
     pilih.appendChild(document.createTextNode(namaKartu(a)));
     pilih.addEventListener("click", function (e) {
@@ -290,18 +249,16 @@ body.rk-beranda .rk-bagian[hidden] { display: none; }
     if (pertama) pertama.focus();
   }
   document.getElementById("batalPilih").addEventListener("click", function () { titipan = []; dialog.close(); });
-  kotakUnggah.addEventListener("click", function () { pilihBerkas.click(); });
-  kotakUnggah.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pilihBerkas.click(); } });
   pilihBerkas.addEventListener("change", function () { if (pilihBerkas.files.length) bukaPilihan(pilihBerkas.files); pilihBerkas.value = ""; });
   // Berkas boleh dilepas di mana saja di halaman ini.
   var seret = 0;
   function adaBerkas(e) { return e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], "Files") >= 0; }
-  document.addEventListener("dragenter", function (e) { if (!adaBerkas(e)) return; e.preventDefault(); seret++; document.body.classList.add("rk-seret"); });
+  document.addEventListener("dragenter", function (e) { if (!adaBerkas(e)) return; e.preventDefault(); seret++; kotakUnggah.classList.add("aktif"); });
   document.addEventListener("dragover", function (e) { if (adaBerkas(e)) e.preventDefault(); });
-  document.addEventListener("dragleave", function () { if (--seret <= 0) { seret = 0; document.body.classList.remove("rk-seret"); } });
+  document.addEventListener("dragleave", function () { if (--seret <= 0) { seret = 0; kotakUnggah.classList.remove("aktif"); } });
   document.addEventListener("drop", function (e) {
     if (!adaBerkas(e)) return;
-    e.preventDefault(); seret = 0; document.body.classList.remove("rk-seret");
+    e.preventDefault(); seret = 0; kotakUnggah.classList.remove("aktif");
     bukaPilihan(e.dataTransfer.files);
   });
 
@@ -319,15 +276,18 @@ body.rk-beranda .rk-bagian[hidden] { display: none; }
     wadahTerakhir.hidden = !wadahTerakhir.querySelector("a");
   } catch (e) { /* abaikan */ }
 
+  // Tombol / memfokuskan kotak cari, sama dengan beranda.
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "/" && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName) && !dialog.open) { e.preventDefault(); input.focus(); }
+  });
+
   // Saklar tema
   var saklar = document.querySelector("[data-tombol-mode]");
   if (saklar && window.Tema && window.Tema.alihMode) saklar.addEventListener("click", function () { window.Tema.alihMode(); });
 
   // Menu kelompok: gulir ke bagian dan tandai bagian yang sedang dilihat.
   var halus = !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-  var tautan = Array.prototype.slice.call(document.querySelectorAll(".rk-kelompok a"));
-  // Pil emas yang bergeser mulus antar kelompok, sama dengan beranda (gerak.js).
-  if (window.Gerak) window.Gerak.pilMenu(document.getElementById("menuKelompok"));
+  var tautan = Array.prototype.slice.call(document.querySelectorAll("#menuKelompok a"));
   function tandai(id) { tautan.forEach(function (a) { if (a.getAttribute("href") === "#" + id) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); }); }
   /* Bagian aktif dihitung dari posisi gulir: bagian terakhir yang judulnya sudah melewati sepertiga atas layar.
      Bagian pendek di ujung halaman yang tidak pernah bisa naik sampai sepertiga atas mendapat giliran

@@ -1,0 +1,66 @@
+/* ============================================================
+   Umumin 2027 untuk kolom isi Monitoring Realisasi Anggaran (Sisa Dana).
+   Dimuat sesudah gaya realisasi/index.html dan rangka-rk.css. Logika dan susunan halaman tidak berubah;
+   yang ditimpa hanya rupa: palet dingin navy dan emas milik Umumin 2027 (latar #f5f8fa, garis #e2e9ec),
+   kartu bersudut 16px dengan bayangan beranda, kepala kartu rekap berupa pita navy seperti kartu kelompok beranda,
+   dan tombol pilihan berupa segmen. Semua aturan di dalam @media screen supaya tata cetak tetap seperti semula.
+   ============================================================ */
+@media screen {
+  :root {
+    --biru-tua: #0f3554; --biru: #0f4a78; --biru-hover: #1b4d75; --biru-muda: #eef3f7;
+    --emas: #e0a040; --emas-tua: #b8862e; --emas-teks: #8a5208; --emas-muda: #fff6e1; --emas-garis: #e9d3a0;
+    --putih: #ffffff; --latar: #f5f8fa;
+    --tinta: #0f3554; --tinta-lembut: #4f6577;
+    --garis: #e2e9ec; --garis-fokus: #cdd9e0;
+    --rel: #e3e9ed; --kaca-sorot: #fff8e6;
+    --radius-sm: 10px; --radius-md: 12px; --radius-lg: 16px; --radius-xl: 16px;
+    --bayangan-sm: 0 1px 2px rgba(15, 53, 84, .05), 0 8px 24px rgba(15, 53, 84, .07);
+    --bayangan-md: 0 1px 2px rgba(15, 53, 84, .05), 0 8px 24px rgba(15, 53, 84, .07);
+  }
+  :root[data-mode="gelap"] {
+    --biru-tua: #e4ecf2; --biru: #8cc3f0; --biru-muda: #1c2935;
+    --emas-teks: #f0b860; --emas-muda: #241d13; --emas-garis: #5a4626;
+    --putih: #16212c; --latar: #0e1620;
+    --tinta: #e4ecf2; --tinta-lembut: #a3b3c0;
+    --garis: #243341; --garis-fokus: #314353;
+    --rel: #243341; --kaca-sorot: #1c2935;
+    --bayangan-sm: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .3);
+    --bayangan-md: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .3);
+  }
+
+  /* ---------- Kartu ---------- */
+  .jk-isi .panel, .rs-hero, .rs-kartu, .rs-peta, .pembuka-kartu .kartu-angka, .jk-isi .ringkas {
+    border-radius: 16px; border-color: var(--garis); box-shadow: var(--bayang-27, 0 1px 2px rgba(15, 53, 84, .05), 0 8px 24px rgba(15, 53, 84, .07)); }
+  :root[data-mode="gelap"] .jk-isi .panel, :root[data-mode="gelap"] .rs-hero, :root[data-mode="gelap"] .rs-kartu, :root[data-mode="gelap"] .rs-peta {
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .3); }
+  /* Kartu angka utama bertepi emas di atas, seperti KPI rancangan Sisa Dana. */
+  .rs-kartu:nth-child(2), .rs-kartu:nth-child(4) { border-top: 4px solid var(--emas); }
+
+  /* ---------- Kartu rekap terlipat: kepala berupa pita navy seperti kartu kelompok beranda ---------- */
+  .jk-isi .panel:has(> details.lipat) { padding: 0; overflow: hidden; }
+  .jk-isi .panel > details.lipat > summary { margin: 0; padding: 14px 18px; background: #0f3554; color: #fff; }
+  :root[data-mode="gelap"] .jk-isi .panel > details.lipat > summary { background: #1b4d75; }
+  .jk-isi .panel > details.lipat > summary h2 { color: #fff; font-size: 17px; margin: 0; }
+  .jk-isi .panel > details.lipat > summary .nomor-bagian { color: #ffd27a; }
+  .jk-isi .panel > details.lipat > summary .lipat-ket { color: #c9d8e4; }
+  .jk-isi .panel > details.lipat > summary .tombol-lipat { color: #ffd27a; border-color: rgba(255, 255, 255, .4); }
+  .jk-isi .panel > details.lipat > summary:hover { background: #1b4d75; }
+  .jk-isi .panel > details.lipat > :not(summary) { margin-left: 18px; margin-right: 18px; }
+  .jk-isi .panel > details.lipat[open] > :last-child { margin-bottom: 18px; }
+  .jk-isi .panel > details.lipat > summary:focus-visible { outline: 3px solid #ffd27a; outline-offset: -3px; }
+
+  /* ---------- Judul dan label ---------- */
+  .jk-isi .nomor-bagian, .rs-peta .nomor-bagian { color: var(--emas-teks); letter-spacing: .15em; }
+  .jk-isi .panel h2, .rs-peta h2 { letter-spacing: -.01em; }
+
+  /* ---------- Tombol pilihan peta capaian: segmen seperti saringan Perjadin ---------- */
+  .rs-saklar { gap: 8px; padding: 0; background: none; border: 0; box-shadow: none; }
+  .rs-saklar button { min-height: 40px; padding: 0 14px; border: 1px solid var(--garis-fokus); border-radius: 10px; background: var(--putih); color: var(--tinta); font-weight: 700; box-shadow: none; }
+  .rs-saklar button:hover { border-color: var(--emas); }
+  .rs-saklar button[aria-pressed="true"] { background: #0f3554; border-color: #0f3554; color: #fff; box-shadow: none; }
+  :root[data-mode="gelap"] .rs-saklar button[aria-pressed="true"] { background: #ffd27a; border-color: #ffd27a; color: #0f3554; }
+
+  /* ---------- Tabel ---------- */
+  .jk-isi table.data th { background: var(--latar); color: var(--tinta-lembut); }
+  .jk-isi table.data tbody tr:hover td { background: var(--kaca-sorot); }
+}

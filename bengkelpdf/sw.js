@@ -18,7 +18,7 @@ const AWAL = [
   "kompres", "rapikan-ocr", "kunci", "metadata",
   "gaya.css", "editorial.css", "alat-baru.css", "bersama.js", "tema.js", "banner-bengkel.js", "alat-baru.js",
   "word.js", "koreksi.js", "manifest.webmanifest", "favicon.svg", "favicon-192.png",
-  "../dasar.css", "../gerak.css", "../gerak.js", "../konten.js", "../banner.js", "../popup.css", "../popup.js",
+  "../dasar.css", "../gerak.css", "../umumin-2027/inti.css", "../umumin-2027/umumin.css", "../umumin-2027/halaman.css", "../umumin-2027/rangka-rk.css", "../gerak.js", "../konten.js", "../banner.js", "../popup.css", "../popup.js",
   "pustaka/huruf/public-sans.css", "pustaka/huruf/public-sans-latin.woff2", "pustaka/huruf/public-sans-latin-ext.woff2",
   "pustaka/pdfjs/pdf.min.js", "pustaka/pdfjs/pdf.worker.min.js", "pustaka/pdf-lib.min.js",
   "pustaka/tesseract/tesseract.min.js", "pustaka/tesseract/worker.min.js"
