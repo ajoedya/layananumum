@@ -23,7 +23,8 @@ Daftar ini berisi pekerjaan yang harus selesai sebelum desain baru menggantikan 
 
 ## 3. Halaman turunan (masih data contoh)
 
-- [ ] **Monitoring E-Perjadin** (`umumin-2027/perjadin.html`): ganti data contoh dengan CSV `SUMBER_CSV_PERJADIN`, seperti `perjadin/index.html`. Nama peserta boleh tampil, **NIP tidak boleh**.
+- [x] **Monitoring E-Perjadin**: `perjadin/index.html` sudah memakai rangka Umumin 2027 dengan data CSV asli (Desember 2026). Prototipe `umumin-2027/perjadin.html` tinggal sebagai arsip rancangan.
+- [x] Realisasi dan Olah PDF memuat `umumin-2027/rangka-rk.css` (panel, merek, foto, dan menu kaca seperti beranda). Isi kolom kanannya belum diganti dengan rancangan `sisa-dana.html` dan `olah-pdf.html`.
 - [ ] **Sisa Dana** (`umumin-2027/sisa-dana.html`): baca data dari Apps Script aksi `realisasi`, seperti `realisasi/index.html`. Tab Monitoring per RO, Quick Report, dan Prognosa harus memakai data dan istilah resmi (pagu, realisasi, blokir, RO, akun).
 - [ ] **Olah PDF** (`umumin-2027/olah-pdf.html`): kartu perkakas sudah menautkan ke `bengkelpdf/`. Tentukan apakah tampilan perkakasnya ikut diganti, atau cukup halaman daftar ini. Berkas tetap tidak boleh diunggah ke server.
 - [ ] Ketiganya perlu memasang CSP yang sesuai dengan sumber datanya (alamat CSV Google Sheet, `script.google.com`).

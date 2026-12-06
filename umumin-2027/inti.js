@@ -13,6 +13,8 @@
    Gaya dari tab Tampilan admin (ukuran, ketebalan, warna teks, huruf, kepekatan kaca) dipasang bila <body data-gaya>.
    Statistik kunjungan dan klik hanya dikirim bila <body data-statistik> (beranda tayang), dan pop up bersama
    dipakai bila popup.js dimuat.
+   Halaman turunan di subfolder (perjadin/, realisasi/) memasang <body data-akar="../" data-halaman="perjadin">:
+   data-akar adalah jalur ke akar situs untuk foto banner dan tombol pop up, data-halaman nama halaman untuk pop up.
    ============================================================ */
 (function () {
   "use strict";
@@ -23,6 +25,10 @@
   var pratinjau = /[?&]pratinjau=1\b/.test(location.search);
   var konten = K.rapikan((pratinjau && baca("layanan-pratinjau")) || baca("layanan-konten") || window.KONTEN_BAWAAN);
 
+  var AKAR = document.body.getAttribute("data-akar") || "";
+  var HALAMAN = document.body.getAttribute("data-halaman") || "beranda";
+  // Alamat dalam situs dihitung dari akar situs; alamat luar dan data: dipakai apa adanya.
+  function dariAkar(a) { return a && !K.luar(a) && !/^(\/|data:)/.test(a) ? AKAR + a : a; }
   function $(s) { return document.querySelector(s); }
   function semua(s, akar) { return Array.prototype.slice.call((akar || document).querySelectorAll(s)); }
   function el(tag, kelas, teks) { var n = document.createElement(tag); if (kelas) n.className = kelas; if (teks != null) n.textContent = teks; return n; }
@@ -191,7 +197,7 @@
       if (!d.length) { n.style.backgroundImage = "none"; return; }
       var jeda = Math.max(1, Number(b.menit) || 360) * 60000, kini = new Date();
       var x = d[Math.floor((kini.getTime() - kini.getTimezoneOffset() * 60000) / jeda) % d.length];
-      n.style.backgroundImage = 'url("' + K.bannerRingan(K.alamatAman(x.berkas)).replace(/"/g, "%22") + '")';
+      n.style.backgroundImage = 'url("' + K.bannerRingan(dariAkar(K.alamatAman(x.berkas))).replace(/"/g, "%22") + '")';
       n.style.backgroundPosition = (Number(x.posisi) || 50) + "% center";
       n.setAttribute("role", "img");
       n.setAttribute("aria-label", x.uraian || "");
@@ -232,8 +238,8 @@
     pasangGaya(); gambarUmum(); gambarInfo(); gambarLayanan(); pasangBanner(); cari(); bawaPratinjau();
     if (window.Popup) Popup.perbarui(konten);
   }
-  // Beranda mengelola isinya sendiri (cache: false) dan mengirimnya ke Popup tiap kali digambar.
-  if (window.Popup) Popup.mulai({ halaman: "beranda", cache: false, pratinjau: pratinjau });
+  // Halaman ini mengelola isinya sendiri (cache: false) dan mengirimnya ke Popup tiap kali digambar.
+  if (window.Popup) Popup.mulai({ halaman: HALAMAN, akar: AKAR, cache: false, pratinjau: pratinjau });
   gambar();
   // Lompatan alamat (#perjadin) dijalankan lagi setelah kartu tergambar.
   if (location.hash.length > 1) {

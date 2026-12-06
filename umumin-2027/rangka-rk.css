@@ -1,0 +1,64 @@
+/* ============================================================
+   Umumin 2027 untuk halaman berangka rk- (Olah PDF dan Realisasi).
+   Dimuat sesudah gaya halaman itu, jadi hanya menimpa rupa panel navy:
+   merek di atas, judul seukuran panel beranda, foto banner yang larut ke navy dengan mask berkurva,
+   dan menu kotak kaca bergradasi seperti kartu kaca beranda (kepekatannya ikut tab Tampilan admin, --kaca-a dan --kaca-b).
+   Admin dan prognosa memakai rangka yang sama tetapi tidak memuat berkas ini.
+   Semua aturan di dalam @media screen supaya tata cetak Realisasi tidak berubah.
+   ============================================================ */
+@media screen {
+  /* ---------- Merek ---------- */
+  .merek-27 { display: block; align-self: flex-start; padding: 2px 0; color: #fff; font: 800 19px/1.1 var(--huruf-judul, "Public Sans", system-ui, sans-serif);
+    letter-spacing: -.02em; text-decoration: none; }
+  .merek-27 small { display: block; margin-top: 4px; color: #c9d8e4; font: 600 11px/1.4 var(--huruf-isi, "Public Sans", system-ui, sans-serif); letter-spacing: .18em; }
+  .merek-27:hover { color: #fff; }
+  .jk .jk-panel > .merek-27 { margin-top: 8px; }
+  .rk-kembali, .halaman-alat .rk-kembali { color: #dbe6ee; font-weight: 700; }
+
+  /* ---------- Panel: warna dan judul seperti beranda ---------- */
+  .rk-panel, .rk-dalam { background-color: #0f3554; }
+  :root[data-mode="gelap"] .rk-panel, :root[data-mode="gelap"] .rk-dalam { background-color: #0b2033; }
+  .rk-panel.rk-bingkai { background-color: #0f3554; }
+  .rk-label, .jk .kop-label { color: #ffd27a; }
+
+  /* ---------- Foto banner: larut ke navy lewat mask, tabir hanya menggelapkan dasar foto ---------- */
+  .rk-foto, .jk .jk-panel .latar-foto .jk-banner {
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, .03) 8%, rgba(0, 0, 0, .1) 15%, rgba(0, 0, 0, .22) 22%,
+      rgba(0, 0, 0, .38) 29%, rgba(0, 0, 0, .56) 36%, rgba(0, 0, 0, .73) 43%, rgba(0, 0, 0, .87) 50%, rgba(0, 0, 0, .96) 57%, #000 64%);
+    mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, .03) 8%, rgba(0, 0, 0, .1) 15%, rgba(0, 0, 0, .22) 22%,
+      rgba(0, 0, 0, .38) 29%, rgba(0, 0, 0, .56) 36%, rgba(0, 0, 0, .73) 43%, rgba(0, 0, 0, .87) 50%, rgba(0, 0, 0, .96) 57%, #000 64%); }
+  .rk-tabir, .jk .jk-panel .latar-foto .jk-banner-tabir { background: linear-gradient(to bottom, rgba(10, 35, 56, 0) 60%, rgba(10, 35, 56, .45) 100%); }
+  :root[data-mode="gelap"] .rk-tabir, :root[data-mode="gelap"] .jk .jk-panel .latar-foto .jk-banner-tabir {
+    background: linear-gradient(to bottom, rgba(5, 16, 27, 0) 60%, rgba(5, 16, 27, .55) 100%); }
+  /* Motif anyaman tidak dipakai Umumin 2027. */
+  .jk .jk-panel .latar-foto::before { display: none; }
+
+  /* ---------- Menu kotak kaca (kelompok Olah PDF, langkah perkakas, tab Realisasi) ---------- */
+  .rk-kelompok a, .rk-langkah button,
+  .jk .jk-panel nav.tab button, .jk .jk-panel nav.tab button[data-tab="telusur"][aria-selected="false"], .jk .jk-capaian {
+    background: linear-gradient(160deg, var(--kaca-a, rgba(27, 77, 117, .7)), var(--kaca-b, rgba(10, 35, 56, .84)));
+    border: 1px solid rgba(255, 255, 255, .3);
+    box-shadow: 0 8px 24px rgba(5, 16, 27, .28), inset 0 1px 0 rgba(255, 255, 255, .16);
+    -webkit-backdrop-filter: blur(16px) saturate(1.15); backdrop-filter: blur(16px) saturate(1.15);
+    text-shadow: 0 1px 2px rgba(5, 16, 27, .45); }
+  .rk-kelompok a:hover, .rk-langkah button:hover,
+  .jk .jk-panel nav.tab button:hover, .jk .jk-panel nav.tab button[data-tab="telusur"][aria-selected="false"]:hover {
+    background: linear-gradient(160deg, var(--kaca-a, rgba(27, 77, 117, .7)), var(--kaca-b, rgba(10, 35, 56, .84))); border-color: rgba(255, 255, 255, .6); }
+  /* Yang aktif bercincin emas, sama dengan kartu status kaca di halaman Perjadin. */
+  .rk-kelompok a[aria-current="true"], .rk-langkah button[aria-current="step"], .jk .jk-panel nav.tab button[aria-selected="true"] {
+    border-color: #ffd27a; box-shadow: 0 0 0 2px #ffd27a, 0 8px 24px rgba(5, 16, 27, .28); }
+  .rk-langkah button[aria-disabled="true"], .rk-langkah button[aria-disabled="true"]:hover { background: rgba(10, 35, 56, .55); border-color: rgba(255, 255, 255, .16); box-shadow: none; }
+
+  /* ---------- Kolom isi: kartu bersudut 16px seperti papan beranda ---------- */
+  .rk-daftar, .rk-unggah, .rk-keterangan { border-radius: 16px; }
+  .rk-cari { border-radius: 12px; }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  @media screen {
+    .rk-kelompok a, .rk-langkah button, .jk .jk-panel nav.tab button, .jk .jk-capaian { background: rgba(10, 35, 56, .9) !important; }
+  }
+}
+@media screen and (max-width: 920px) {
+  .jk .jk-panel nav.tab button[aria-selected="true"] { box-shadow: 0 0 0 2px #ffd27a; }
+}
+@media print { .merek-27 { display: none !important; } }
