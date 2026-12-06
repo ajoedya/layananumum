@@ -30,6 +30,8 @@ Daftar ini berisi pekerjaan yang harus selesai sebelum desain baru menggantikan 
 
 ## 4. Pemindahan alamat
 
+Beranda sudah dipindah ke akar (`index.html`) pada Desember 2026, lengkap dengan statistik, pop up, `og:image`, dan alamat lompatan `#kelompok`. Butir di bawah ini tersisa untuk halaman turunan.
+
 - [ ] Putuskan cara pindah: isi `umumin-2027/` dipindah ke akar (`index.html`, `perjadin/`, `realisasi/`, `bengkelpdf/`), atau akar tetap dan hanya beranda diganti.
 - [ ] Hapus `PROTOTIPE` di `umumin-2027/inti.js` (pengalih tautan ke halaman prototipe) dan `bawaPratinjau` bila tidak lagi diperlukan.
 - [ ] Hapus bilah pratinjau (`.bilah-pratinjau`) dan `<base href="../">` bila halaman sudah di alamat akhir.

@@ -1,7 +1,7 @@
 /* ============================================================
-   Umumin 2027, inti beranda (masih pratinjau: tidak dipakai halaman tayang dan tidak mengirim statistik).
-   Membaca isi beranda dengan urutan yang sama seperti index.html (simpanan peramban, lalu KONTEN_BAWAAN,
-   lalu isi terbaru dari Apps Script), lalu mengisi wadah yang ditandai atribut data-* di umumin-2027/index.html:
+   Umumin 2027, inti beranda. Dipakai beranda tayang (index.html di akar) dan halaman pratinjau di umumin-2027/.
+   Membaca isi beranda (simpanan peramban, lalu KONTEN_BAWAAN, lalu isi terbaru dari Apps Script yang disimpan
+   untuk kunjungan berikutnya), lalu mengisi wadah yang ditandai atribut data-*:
      data-isi="judul|subjudul|deskripsi|label|keteranganAtas|keteranganBawah|kaki"  teks umum
      data-tanggal        tanggal hari ini
      data-gerbang        tombol Gerbang Internal
@@ -11,11 +11,14 @@
      data-arsip          kelompok arsip, dilipat dalam <details> (bila wadah ini tidak ada, arsip ikut di data-layanan)
      data-cari, data-status, data-kosong   pencarian
    Gaya dari tab Tampilan admin (ukuran, ketebalan, warna teks, huruf, kepekatan kaca) dipasang bila <body data-gaya>.
+   Statistik kunjungan dan klik hanya dikirim bila <body data-statistik> (beranda tayang), dan pop up bersama
+   dipakai bila popup.js dimuat.
    ============================================================ */
 (function () {
   "use strict";
   var K = window.Konten;
   function baca(kunci) { try { var t = localStorage.getItem(kunci); return t ? JSON.parse(t) : null; } catch (e) { return null; } }
+  function tulis(kunci, nilai) { try { localStorage.setItem(kunci, JSON.stringify(nilai)); } catch (e) { /* abaikan */ } }
   // ?pratinjau=1 dipakai tab Tampilan dan Pratinjau di dasbor admin: isi yang belum diterbitkan dibaca dari simpanan pratinjau.
   var pratinjau = /[?&]pratinjau=1\b/.test(location.search);
   var konten = K.rapikan((pratinjau && baca("layanan-pratinjau")) || baca("layanan-konten") || window.KONTEN_BAWAAN);
@@ -38,7 +41,8 @@
   function tujuan(t, alamat) { return K.polos(t.tujuan || "") || K.namaTujuan(alamat); }
   function tayang(x) { return x && x.tampil !== false && K.dalamJadwal(x); }
   // Selama masih pratinjau, tautan ke aplikasi di situs ini diarahkan ke prototipe Umumin 2027-nya.
-  var PROTOTIPE = { "perjadin/": "umumin-2027/perjadin.html", "realisasi/": "umumin-2027/sisa-dana.html", "bengkelpdf/": "umumin-2027/olah-pdf.html" };
+  var diPratinjau27 = /\/umumin-2027\//.test(location.pathname);
+  var PROTOTIPE = diPratinjau27 ? { "perjadin/": "umumin-2027/perjadin.html", "realisasi/": "umumin-2027/sisa-dana.html", "bengkelpdf/": "umumin-2027/olah-pdf.html" } : {};
 
   /* ---------- Teks umum, tanggal, gerbang ---------- */
   function gambarUmum() {
@@ -113,7 +117,9 @@
       wadah.textContent = "";
       data.forEach(function (g, urut) {
         var k = g.k, lipat = k.arsip && wadahArsip, s = el("section", "kelompok" + (k.arsip ? " arsip" : "") + " w" + (urut % 3));
-        s.id = "k-" + k.id; s.dataset.kelompok = k.id; s.setAttribute("aria-labelledby", "j-" + k.id);
+        // Kode kelompok jadi alamat lompatan (misalnya umumin.id/#perjadin), sama dengan beranda lama.
+        var bentrok = document.getElementById(k.id);
+        s.id = bentrok && bentrok.closest && !bentrok.closest("[data-layanan], [data-arsip]") ? "k-" + k.id : k.id; s.dataset.kelompok = k.id; s.setAttribute("aria-labelledby", "j-" + k.id);
         var h = el(lipat ? "summary" : "h2", "kelompok-judul"); h.id = "j-" + k.id;
         var ik = el("span", "kelompok-ikon"); ik.innerHTML = ikonKelompok(k); h.appendChild(ik);
         h.appendChild(el("span", "kelompok-nama", K.polos(k.judulBagian || k.nama)));
@@ -124,6 +130,7 @@
         var ul = el("ul", "layanan-daftar");
         g.isi.forEach(function (t) {
           var alamat = K.alamatAman(t.alamat), luar = K.luar(alamat), a = el("a", "layanan");
+          a.dataset.id = K.slug(K.polos(t.judul));   // penanda klik untuk tab Statistik, sama dengan beranda lama
           a.href = PROTOTIPE[alamat] || alamat;
           if (K.punyaGaya(t)) a.classList.add("gx-t" + konten.tautan.indexOf(t));
           if (luar) { a.target = "_blank"; a.rel = "noopener"; }
@@ -221,8 +228,18 @@
     });
   }
 
-  function gambar() { pasangGaya(); gambarUmum(); gambarInfo(); gambarLayanan(); pasangBanner(); cari(); bawaPratinjau(); }
+  function gambar() {
+    pasangGaya(); gambarUmum(); gambarInfo(); gambarLayanan(); pasangBanner(); cari(); bawaPratinjau();
+    if (window.Popup) Popup.perbarui(konten);
+  }
+  // Beranda mengelola isinya sendiri (cache: false) dan mengirimnya ke Popup tiap kali digambar.
+  if (window.Popup) Popup.mulai({ halaman: "beranda", cache: false, pratinjau: pratinjau });
   gambar();
+  // Lompatan alamat (#perjadin) dijalankan lagi setelah kartu tergambar.
+  if (location.hash.length > 1) {
+    var tuju = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (tuju) tuju.scrollIntoView();
+  }
 
   // Pratinjau ikut berubah selama dasbor admin terbuka di tab atau bingkai lain.
   if (pratinjau) {
@@ -233,16 +250,39 @@
     });
   }
 
-  // Isi terbaru dari Apps Script (hanya dibaca, tidak disimpan dan tidak mencatat kunjungan). Tidak dipakai saat pratinjau.
+  // Isi terbaru dari Apps Script, disimpan untuk kunjungan berikutnya. Tidak dipakai saat pratinjau.
   if (!pratinjau && window.ALAMAT_SKRIP && window.fetch) {
     fetch(window.ALAMAT_SKRIP + "?aksi=baca", { cache: "no-store" })
       .then(function (r) { return r.json(); })
       .then(function (h) {
         if (!h || !h.ok || !h.konten) return;
         var baru = K.rapikan(h.konten);
+        tulis("layanan-konten", baru);
         if (JSON.stringify(baru) === JSON.stringify(konten)) return;
         konten = baru; gambar();
       })
       .catch(function () { /* tetap memakai isi yang sudah tampil */ });
+  }
+
+  /* ---------- Statistik kunjungan dan klik ----------
+     Hanya hitungan harian yang dikirim ke Apps Script (tanpa alamat IP, identitas, atau kuki). Kunjungan dihitung sekali per
+     tab peramban. Pratinjau dari dasbor admin tidak dihitung. Kegagalan mengirim diabaikan. */
+  if (document.body.hasAttribute("data-statistik") && !pratinjau && window.ALAMAT_SKRIP && window.fetch) {
+    var catat = function (jenis, id) {
+      try {
+        fetch(window.ALAMAT_SKRIP, { method: "POST", mode: "no-cors", keepalive: true, headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ aksi: "catat", jenis: jenis, id: id }) }).catch(function () { /* abaikan */ });
+      } catch (e) { /* abaikan */ }
+    };
+    var sudah = false;
+    try { sudah = !!sessionStorage.getItem("layanan-dihitung"); sessionStorage.setItem("layanan-dihitung", "1"); } catch (e) { /* abaikan */ }
+    if (!sudah) catat("kunjungan", "beranda");
+    ["click", "auxclick"].forEach(function (nama) {
+      document.addEventListener(nama, function (e) {
+        if (nama === "auxclick" && e.button !== 1) return;
+        var a = e.target.closest && e.target.closest("a.layanan");
+        if (a && a.dataset.id) catat("klik", a.dataset.id);
+      });
+    });
   }
 })();
