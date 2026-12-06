@@ -86,17 +86,17 @@ window.KONTEN_BAWAAN = {
       "alamat": "https://forms.gle/MLRRTcoCkZ9Mc31AA", "kunci": "arsip perjadin perjalanan dinas formulir form lama versi 1" }
   ],
   "banner": {
-    "koleksi": "2026-12-lukisan",
+    "koleksi": "2026-12-foto",
     "menit": 360,
     "siang": [
-      {"tampil": true, "berkas": "banner-kilang-sore.jpg", "posisi": 62, "uraian": "Lukisan cat minyak kilang minyak di seberang Teluk Balikpapan saat senja, dengan perahu nelayan dan kapal tanker di laut yang tenang"},
-      {"tampil": true, "berkas": "banner-speedboat-pagi.jpg", "posisi": 55, "uraian": "Lukisan cat minyak speedboat penyeberangan Balikpapan ke Penajam yang melaju di teluk pada pagi hari, dengan dermaga kayu di kiri"},
-      {"tampil": true, "berkas": "banner-mangrove-pagi.jpg", "posisi": 50, "uraian": "Lukisan cat minyak jembatan kayu berkelok di tengah hutan bakau Balikpapan pada pagi yang berkabut, dengan bekantan di dahan"}
+      {"tampil": true, "berkas": "banner-tepian-pagi.jpg", "posisi": 60, "uraian": "Foto Teluk Balikpapan dari tepian kota pada pagi hari, dengan kapal tanker berlabuh, perahu nelayan, dan kilang di kejauhan"},
+      {"tampil": true, "berkas": "banner-balang-pagi.jpg", "posisi": 60, "uraian": "Foto jembatan kabel di atas teluk pada siang yang cerah, dengan speedboat melaju di bawahnya"},
+      {"tampil": true, "berkas": "banner-kampung-pagi.jpg", "posisi": 50, "uraian": "Foto kampung atas air di Balikpapan pada pagi berkabut, dengan rumah panggung warna-warni, titian kayu, dan perahu tertambat"}
     ],
     "malam": [
-      {"tampil": true, "berkas": "banner-kilang-malam.jpg", "posisi": 62, "uraian": "Lukisan cat minyak kilang minyak di seberang Teluk Balikpapan pada malam hari, lampunya terpantul di air, dengan perahu nelayan dan kapal tanker"},
-      {"tampil": true, "berkas": "banner-speedboat-malam.jpg", "posisi": 55, "uraian": "Lukisan cat minyak speedboat penyeberangan Balikpapan ke Penajam yang melaju di teluk pada malam berbulan sabit, dengan dermaga berlampu di kiri"},
-      {"tampil": true, "berkas": "banner-mangrove-malam.jpg", "posisi": 50, "uraian": "Lukisan cat minyak jembatan kayu berkelok di tengah hutan bakau Balikpapan pada malam hari, diterangi lentera dan bulan sabit"}
+      {"tampil": true, "berkas": "banner-tepian-malam.jpg", "posisi": 60, "uraian": "Foto Teluk Balikpapan dari tepian kota saat senja, lampu kapal tanker dan kilang terpantul di air yang tenang"},
+      {"tampil": true, "berkas": "banner-balang-malam.jpg", "posisi": 60, "uraian": "Foto jembatan kabel di atas teluk pada malam berbulan sabit, lampunya keemasan terpantul di air, dengan speedboat melaju"},
+      {"tampil": true, "berkas": "banner-kampung-malam.jpg", "posisi": 50, "uraian": "Foto kampung atas air di Balikpapan pada malam hari, lampu teras rumah panggung menerangi titian kayu dan perahu tertambat"}
     ]
   }
 };
@@ -136,7 +136,7 @@ window.Konten = (function () {
      dan berkas-hp.webp (lebar 1200 piksel) untuk layar sempit, karena di sana foto hanya setinggi sekitar 120 piksel.
      Hanya foto bawaan di pola ini yang diganti; banner lain dari dasbor admin dipakai apa adanya. Berkas JPG tetap disimpan
      untuk pratinjau tautan (og:image) dan peramban lama. */
-  var BANNER_RINGAN = /(^|\/)(banner-(?:kilang-sore|kilang-malam|mangrove-pagi|mangrove-malam|speedboat-pagi|speedboat-malam))\.jpg$/;
+  var BANNER_RINGAN = /(^|\/)(banner-(?:tepian-pagi|tepian-malam|balang-pagi|balang-malam|kampung-pagi|kampung-malam))\.jpg$/;
   function bannerRingan(a) {
     a = String(a || "");
     if (/^https?:/i.test(a)) { try { if (new URL(a).origin !== location.origin) return a; } catch (e) { return a; } }

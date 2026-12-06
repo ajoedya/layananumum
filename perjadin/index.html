@@ -531,16 +531,16 @@ h1 span { display: block; margin-top: 8px; color: var(--emas-terang); font-size:
   /* ---------- Banner berganti (sama dengan index.html) ---------- */
   var MENIT_PER_BANNER = 360; // 6 jam
   var DAFTAR_BANNER = [
-    { berkas: "banner-kilang-sore.jpg", posisi: "62% center", uraian: "Lukisan cat minyak kilang minyak di seberang Teluk Balikpapan saat senja, dengan perahu nelayan dan kapal tanker di laut yang tenang" },
-    { berkas: "banner-speedboat-pagi.jpg", posisi: "55% center", uraian: "Lukisan cat minyak speedboat penyeberangan Balikpapan ke Penajam yang melaju di teluk pada pagi hari, dengan dermaga kayu di kiri" },
-    { berkas: "banner-mangrove-pagi.jpg", posisi: "50% center", uraian: "Lukisan cat minyak jembatan kayu berkelok di tengah hutan bakau Balikpapan pada pagi yang berkabut, dengan bekantan di dahan" }
+    { berkas: "banner-tepian-pagi.jpg", posisi: "60% center", uraian: "Foto Teluk Balikpapan dari tepian kota pada pagi hari, dengan kapal tanker berlabuh, perahu nelayan, dan kilang di kejauhan" },
+    { berkas: "banner-balang-pagi.jpg", posisi: "60% center", uraian: "Foto jembatan kabel di atas teluk pada siang yang cerah, dengan speedboat melaju di bawahnya" },
+    { berkas: "banner-kampung-pagi.jpg", posisi: "50% center", uraian: "Foto kampung atas air di Balikpapan pada pagi berkabut, dengan rumah panggung warna-warni, titian kayu, dan perahu tertambat" }
   ];
   /* Banner mode gelap: foto malam, berganti dengan jadwal yang sama.
      Saat mode berganti lewat saklar tema, banner langsung ikut berganti. */
   var DAFTAR_MALAM = [
-    { berkas: "banner-kilang-malam.jpg", posisi: "62% center", uraian: "Lukisan cat minyak kilang minyak di seberang Teluk Balikpapan pada malam hari, lampunya terpantul di air, dengan perahu nelayan dan kapal tanker" },
-    { berkas: "banner-speedboat-malam.jpg", posisi: "55% center", uraian: "Lukisan cat minyak speedboat penyeberangan Balikpapan ke Penajam yang melaju di teluk pada malam berbulan sabit, dengan dermaga berlampu di kiri" },
-    { berkas: "banner-mangrove-malam.jpg", posisi: "50% center", uraian: "Lukisan cat minyak jembatan kayu berkelok di tengah hutan bakau Balikpapan pada malam hari, diterangi lentera dan bulan sabit" }
+    { berkas: "banner-tepian-malam.jpg", posisi: "60% center", uraian: "Foto Teluk Balikpapan dari tepian kota saat senja, lampu kapal tanker dan kilang terpantul di air yang tenang" },
+    { berkas: "banner-balang-malam.jpg", posisi: "60% center", uraian: "Foto jembatan kabel di atas teluk pada malam berbulan sabit, lampunya keemasan terpantul di air, dengan speedboat melaju" },
+    { berkas: "banner-kampung-malam.jpg", posisi: "50% center", uraian: "Foto kampung atas air di Balikpapan pada malam hari, lampu teras rumah panggung menerangi titian kayu dan perahu tertambat" }
   ];
   function daftarAktif() { return document.documentElement.getAttribute("data-mode") === "gelap" ? DAFTAR_MALAM : DAFTAR_BANNER; }
 
