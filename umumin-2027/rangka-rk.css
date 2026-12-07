@@ -47,6 +47,20 @@
   /* Yang aktif bercincin emas, sama dengan kartu status kaca di halaman Perjadin. */
   .rk-kelompok a[aria-current="true"], .rk-langkah button[aria-current="step"], .jk .jk-panel nav.tab button[aria-selected="true"] {
     border-color: #ffd27a; box-shadow: 0 0 0 2px #ffd27a, 0 8px 24px rgba(5, 16, 27, .28); }
+  /* Pil emas animasi (gerak.js) tidak dipakai Umumin 2027: menu aktif tetap kaca bercincin emas seperti beranda
+     dan Olah PDF, dengan tulisan putih dan angka berlatar emas. */
+  .rk-kelompok .pil-menu, .jk .jk-panel nav.tab .pil-menu { display: none !important; }
+  html .rk-kelompok.pil-aktif a[aria-current="true"], html .jk .jk-panel nav.tab.pil-aktif button[aria-selected="true"] {
+    background: linear-gradient(160deg, var(--kaca-a, rgba(27, 77, 117, .7)), var(--kaca-b, rgba(10, 35, 56, .84)));
+    border-color: #ffd27a; box-shadow: 0 0 0 2px #ffd27a, 0 8px 24px rgba(5, 16, 27, .28); color: #fff; text-shadow: 0 1px 2px rgba(5, 16, 27, .45);
+    -webkit-backdrop-filter: blur(16px) saturate(1.15); backdrop-filter: blur(16px) saturate(1.15); }
+  html .rk-kelompok.pil-aktif a[aria-current="true"] b, html .jk .jk-panel nav.tab button[aria-selected="true"] .lencana { background: #ffd27a; color: #0f3554; }
+  .jk .jk-panel nav.tab button { font-weight: 700; }
+
+  /* Judul panel Realisasi seperti panel beranda: putih, tanpa anak judul emas (nama kantor sudah ada di merek). */
+  .jk .jk-panel .kop h1 { font-size: 26px; line-height: 1.12; letter-spacing: -.025em; }
+  .jk .jk-panel .kop h1 em { display: none; }
+
   .rk-langkah button[aria-disabled="true"], .rk-langkah button[aria-disabled="true"]:hover { background: rgba(10, 35, 56, .55); border-color: rgba(255, 255, 255, .16); box-shadow: none; }
 
   /* ---------- Kolom isi: kartu bersudut 16px seperti papan beranda ---------- */
