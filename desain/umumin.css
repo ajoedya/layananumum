@@ -39,7 +39,10 @@
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .panel .info { background: rgba(10, 35, 56, .94); }
 }
-.panel .info-topik { color: var(--emas-terang); }
+/* Kop pengumuman: pita emas di bagian atas kartu berisi topik, tulisan navy. */
+.panel .info-topik, .pengumuman-hp .info-topik { margin: -14px -16px 10px; padding: 8px 16px; color: #0f3554; background: var(--emas-terang); text-shadow: none; }
+.panel .info-topik { border-radius: 8px 11px 0 0; }
+.pengumuman-hp .info-topik { border-radius: 6px 9px 0 0; }
 .panel .info-judul { color: var(--emas-terang); }
 .panel .info-isi { color: #e4ecf2; }
 .panel .info-isi a { color: #fff; }
