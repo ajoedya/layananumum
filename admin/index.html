@@ -1101,7 +1101,7 @@ table.target td:first-child, table.target th:first-child { text-align: left; }
   }
 
   /* ---------- Pilihan desain beranda ----------
-     Umumin 2027 (umumin-2027/) memakai simpanan gaya yang sama dengan beranda sekarang, tetapi dengan peta elemennya
+     Umumin 2027 (desain/) memakai simpanan gaya yang sama dengan beranda sekarang, tetapi dengan peta elemennya
      sendiri (Konten.ELEMEN_2027), warna tema terkunci navy dan emas, dan pengaturan kepekatan kartu kaca. */
   // Beranda lama sudah diganti Umumin 2027, jadi hanya ada satu desain dan pilihan desain tidak ditampilkan.
   var DESAIN = [["2027", "Umumin 2027"]];
@@ -1428,7 +1428,7 @@ table.target td:first-child, table.target th:first-child { text-align: left; }
   function panelBanner(p) {
     var b = keadaan.konten.banner;
     p.appendChild(judulBagian("Banner panel kiri"));
-    p.appendChild(el("p", { kelas: "petunjuk", teks: "Banner berganti mengikuti jam, jadi semua pegawai melihat banner yang sama. Banner malam dipakai saat tampilan gelap. Berkas bisa berupa nama berkas di repo (misalnya banner-kilang-sore.jpg, unggah manual ke repo) atau alamat gambar https. Untuk gambar dari Google Drive, bagikan berkasnya ke siapa saja lalu pakai alamat https://lh3.googleusercontent.com/d/ID_BERKAS." }));
+    p.appendChild(el("p", { kelas: "petunjuk", teks: "Banner berganti mengikuti jam, jadi semua pegawai melihat banner yang sama. Banner malam dipakai saat tampilan gelap. Berkas bisa berupa nama berkas di repo (misalnya banner-tepian-pagi.jpg, unggah manual ke repo) atau alamat gambar https. Untuk gambar dari Google Drive, bagikan berkasnya ke siapa saja lalu pakai alamat https://lh3.googleusercontent.com/d/ID_BERKAS." }));
     p.appendChild(el("div", { kelas: "kotak kisi", style: "margin-bottom:18px" }, [
       kolom("Lama satu banner tampil (menit)", b, "menit", { jenis: "number" }),
       kolom("Tinggi foto di panel", b, "tinggi2027", { jenis: "pilih", pilihan: K.TINGGI_FOTO, ket: "Beranda, layar lebar. Di HP foto tetap setinggi kop.", ubah: function () { gambarPanel(); } })

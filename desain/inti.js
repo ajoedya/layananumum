@@ -1,5 +1,5 @@
 /* ============================================================
-   Umumin 2027, inti beranda. Dipakai beranda tayang (index.html di akar) dan halaman pratinjau di umumin-2027/.
+   Umumin 2027, inti beranda. Dipakai beranda (index.html di akar) dan Perjadin.
    Membaca isi beranda (simpanan peramban, lalu KONTEN_BAWAAN, lalu isi terbaru dari Apps Script yang disimpan
    untuk kunjungan berikutnya), lalu mengisi wadah yang ditandai atribut data-*:
      data-isi="judul|subjudul|deskripsi|label|keteranganAtas|keteranganBawah|kaki"  teks umum
@@ -47,8 +47,6 @@
   function tujuan(t, alamat) { return K.polos(t.tujuan || "") || K.namaTujuan(alamat); }
   function tayang(x) { return x && x.tampil !== false && K.dalamJadwal(x); }
   // Selama masih pratinjau, tautan ke aplikasi di situs ini diarahkan ke prototipe Umumin 2027-nya.
-  var diPratinjau27 = /\/umumin-2027\//.test(location.pathname);
-  var PROTOTIPE = diPratinjau27 ? { "perjadin/": "umumin-2027/perjadin.html", "realisasi/": "umumin-2027/sisa-dana.html", "bengkelpdf/": "umumin-2027/olah-pdf.html" } : {};
 
   /* ---------- Teks umum, tanggal, gerbang ---------- */
   function gambarUmum() {
@@ -137,7 +135,7 @@
         g.isi.forEach(function (t) {
           var alamat = K.alamatAman(t.alamat), luar = K.luar(alamat), a = el("a", "layanan");
           a.dataset.id = K.slug(K.polos(t.judul));   // penanda klik untuk tab Statistik, sama dengan beranda lama
-          a.href = PROTOTIPE[alamat] || alamat;
+          a.href = alamat;
           if (K.punyaGaya(t)) a.classList.add("gx-t" + konten.tautan.indexOf(t));
           if (luar) { a.target = "_blank"; a.rel = "noopener"; }
           var ikb = el("span", "layanan-ikon"); ikb.innerHTML = ikonKelompok(k); a.appendChild(ikb);
@@ -225,17 +223,8 @@
     if (hurufEl && hurufEl.getAttribute("href") !== alamat) { if (alamat) hurufEl.href = alamat; else hurufEl.removeAttribute("href"); }
   }
 
-  // Selama pratinjau admin, tautan antarhalaman Umumin 2027 membawa ?pratinjau=1 supaya suntingan tetap terlihat.
-  function bawaPratinjau() {
-    if (!pratinjau) return;
-    semua('a[href^="umumin-2027/"]').forEach(function (a) {
-      var h = a.getAttribute("href");
-      if (!/[?&]pratinjau=1/.test(h)) a.setAttribute("href", h.replace(/(#.*)?$/, function (m) { return (h.indexOf("?") < 0 ? "?" : "&") + "pratinjau=1" + m; }));
-    });
-  }
-
   function gambar() {
-    pasangGaya(); gambarUmum(); gambarInfo(); gambarLayanan(); pasangBanner(); cari(); bawaPratinjau();
+    pasangGaya(); gambarUmum(); gambarInfo(); gambarLayanan(); pasangBanner(); cari();
     if (window.Popup) Popup.perbarui(konten);
   }
   // Halaman ini mengelola isinya sendiri (cache: false) dan mengirimnya ke Popup tiap kali digambar.
