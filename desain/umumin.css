@@ -44,6 +44,26 @@
 .panel .info-topik { border-radius: 8px 11px 0 0; }
 .pengumuman-hp .info-topik { border-radius: 6px 9px 0 0; }
 .panel .info-judul { color: var(--emas-terang); }
+/* Pengumuman terlipat: kop dan judul selalu tampil, isinya terbuka saat kartu diklik.
+   Pin penancap merah di kanan kop seolah kartu ditancapkan ke panel. */
+.info { position: relative; }
+.info-topik, .info-judul { display: block; }
+.info-judul { font-weight: 700; }
+.info-rinci > summary { display: block; list-style: none; cursor: pointer; position: relative; }
+.info-rinci > summary::-webkit-details-marker { display: none; }
+.info-rinci > summary .info-judul { padding-right: 26px; }
+.info-rinci > summary::after { content: ""; position: absolute; right: 2px; bottom: 9px; width: 8px; height: 8px;
+  border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; rotate: 45deg; transition: rotate .15s; }
+.info-rinci[open] > summary::after { rotate: 225deg; bottom: 5px; }
+.info-rinci > summary:focus-visible { outline: 3px solid var(--emas-terang); outline-offset: 4px; border-radius: 6px; }
+.info-rinci .info-isi { margin-top: 6px; }
+.info-pin { position: absolute; top: -9px; right: 10px; z-index: 2; width: 26px; height: 26px; pointer-events: none;
+  filter: drop-shadow(1px 3px 2px rgba(5, 16, 27, .45)); }
+.info-pin svg { display: block; width: 100%; height: 100%; }
+.panel .info-topik, .pengumuman-hp .info-topik { padding-right: 40px; }
+.panel .info-rinci > summary::after { color: var(--emas-terang); }
+.pengumuman-hp .info-rinci > summary::after { color: var(--emas-teks); }
+@media (prefers-reduced-motion: reduce) { .info-rinci > summary::after { transition: none; } }
 .panel .info-isi { color: #e4ecf2; }
 .panel .info-isi a { color: #fff; }
 .panel .gerbang { margin-top: auto; justify-content: center; color: #0f3554; background: var(--emas-terang); }

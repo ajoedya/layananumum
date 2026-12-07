@@ -37,6 +37,11 @@
   var IKON = {
     kanan: svg('<path d="M9 6l6 6-6 6"/>'),
     semat: svg('<path d="M9 4h6l-1 6 4 3H6l4-3zM12 13v7"/>'),
+    // Pin penancap berwarna: kepala merah mengilap, leher, dan jarum logam yang miring ke kiri bawah.
+    pin: '<svg viewBox="0 0 28 28" focusable="false"><path d="M9.5 18.5 4 24" stroke="#9aa7b2" stroke-width="1.8" stroke-linecap="round"/>' +
+      '<path d="M11 13.5 14.5 17l-3.2 2.6-2.9-2.9z" fill="#a32a30"/>' +
+      '<circle cx="17.5" cy="10.5" r="7" fill="#d93a41"/><circle cx="15.2" cy="8.2" r="2.2" fill="#fff" opacity=".55"/>' +
+      '<path d="M12.2 15.8a7 7 0 0 0 10.6-8.6" fill="none" stroke="#8f1f25" stroke-width="1.2" opacity=".6"/></svg>',
     luar: svg('<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>')
   };
   // Ikon kelompok dipilih di tab Kelompok admin; daftarnya ada di Konten.IKON_KELOMPOK.
@@ -84,14 +89,27 @@
         var a = el("article", "info" + (x.sematkan ? " disemat" : ""));
         if (K.punyaGaya(x)) a.classList.add("gx-i" + konten.info.indexOf(x));
         var topik = K.polos(x.label || "").replace(/^\[|\]$/g, "");
+        // Pin penancap di kanan kop, seolah kartu ditancapkan ke panel (hiasan).
+        var pin = el("span", "info-pin"); pin.setAttribute("aria-hidden", "true"); pin.innerHTML = IKON.pin; a.appendChild(pin);
+        // Kop dan judul selalu tampil; rincian (isi) terlipat dan dibuka dengan mengeklik kartu.
+        var rinci = x.isi ? el("details", "info-rinci") : null;
+        var kepala = rinci ? el("summary", "info-ringkas") : a;
         if (topik || x.sematkan) {
-          var t = el("p", "info-topik");
+          var t = el("span", "info-topik");
           if (x.sematkan) { var sm = el("span", "info-semat"); sm.innerHTML = IKON.semat; sm.appendChild(document.createTextNode("Disematkan")); t.appendChild(sm); }
           if (topik) t.appendChild(el("span", "", topik));
-          a.appendChild(t);
+          kepala.appendChild(t);
         }
-        if (x.judul) a.appendChild(K.isiTeks(el("h3", "info-judul"), x.judul));
-        if (x.isi) a.appendChild(K.isiTeks(el("p", "info-isi"), x.isi));
+        if (x.judul) {
+          var j = K.isiTeks(el("span", "info-judul"), x.judul);
+          j.setAttribute("role", "heading"); j.setAttribute("aria-level", "3");
+          kepala.appendChild(j);
+        }
+        if (rinci) {
+          rinci.appendChild(kepala);
+          rinci.appendChild(K.isiTeks(el("p", "info-isi"), x.isi));
+          a.appendChild(rinci);
+        }
         // Lewat dari batas, pengumuman masuk lipatan supaya panel tidak memanjang.
         if (i >= batas) {
           if (!lipat) {
