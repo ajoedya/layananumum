@@ -114,9 +114,14 @@
 
   function santa(w) {
     if (diamDiminta || !Element.prototype.animate) return function () {};
+    // Kereta berjalan dari luar tepi kiri ke luar tepi kanan panel. Lapisan langit memotongnya di tepi
+    // panel, supaya kereta yang sedang masuk atau keluar tidak memunculkan bilah gulir.
+    var langit = document.createElement("div");
+    langit.className = "natal-langit"; langit.setAttribute("aria-hidden", "true");
     var d = document.createElement("div");
-    d.className = "natal-santa"; d.setAttribute("aria-hidden", "true"); d.innerHTML = GAMBAR_SANTA;
-    sisip(w, d);
+    d.className = "natal-santa"; d.innerHTML = GAMBAR_SANTA;
+    langit.appendChild(d);
+    sisip(w, langit);
     var waktu = null, anim = null;
     function lintas() {
       clearTimeout(waktu);
@@ -137,7 +142,7 @@
     function jadwal() { waktu = setTimeout(lintas, JEDA_SANTA[0] + Math.random() * (JEDA_SANTA[1] - JEDA_SANTA[0])); }
     waktu = setTimeout(lintas, 6000 + Math.random() * 6000);
     panggilSanta = lintas;
-    return function () { clearTimeout(waktu); if (anim) anim.cancel(); d.remove(); panggilSanta = null; };
+    return function () { clearTimeout(waktu); if (anim) anim.cancel(); langit.remove(); panggilSanta = null; };
   }
 
   function pasang(aktif) {

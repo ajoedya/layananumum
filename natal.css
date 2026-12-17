@@ -13,6 +13,8 @@
 @keyframes natal-pendar { 0%, 100% { filter: drop-shadow(0 0 6px rgba(255, 210, 122, .45)); } 50% { filter: drop-shadow(0 0 14px rgba(255, 210, 122, .85)); } }
 @keyframes natal-kelip { 0%, 100% { opacity: .2; transform: scale(.6); } 50% { opacity: 1; transform: scale(1.2); } }
 
+/* Lapisan langit seukuran panel yang memotong kereta di tepi panel (tanpa bilah gulir). */
+.natal-langit { position: absolute; top: 0; left: 0; z-index: -1; width: 100%; height: 100%; overflow: hidden; pointer-events: none; contain: paint; }
 /* Siluet Sinterklas dan kereta rusa: krem bercahaya tipis, melintas di belakang teks panel. */
 .natal-santa { position: absolute; left: 0; top: 80px; z-index: -1; width: 96px; color: #fff3d6; opacity: 0; pointer-events: none;
   filter: drop-shadow(0 0 4px rgba(255, 210, 122, .6)); will-change: transform, opacity; }
