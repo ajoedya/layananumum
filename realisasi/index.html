@@ -55,7 +55,6 @@ document.documentElement.setAttribute("data-panel",k==="lepas"?"lepas":"kunci");
 
   // Efek cairan: tema baru meluap dari tombol yang ditekan sebagai gumpalan bertepi bergelombang,
   // gelombangnya mereda saat menutup layar (View Transitions API, clip-path poligon per bingkai).
-  // Di mode arkade, arkade/tema-piksel.js memasang window.TransisiPiksel dan efek itulah yang dipakai.
   // Tanpa dukungan peramban, atau bila pengguna mengurangi gerak, mode berganti langsung.
   // Salinan fungsi ini ada di tema.js, bengkelpdf/tema.js, dan realisasi/index.html; ubah ketiganya sekaligus.
   function cairan(x, y, radius) {
@@ -72,7 +71,6 @@ document.documentElement.setAttribute("data-panel",k==="lepas"?"lepas":"kunci");
     return bingkai;
   }
   function lingkar(terapkan) {
-    if (window.TransisiPiksel) { window.TransisiPiksel(terapkan); return; }
     var kurang = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (!document.startViewTransition || kurang) { terapkan(); return; }
     var t = document.activeElement && document.activeElement.closest ? document.activeElement.closest("[data-tombol-mode]") : null;
