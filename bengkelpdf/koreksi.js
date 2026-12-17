@@ -2532,7 +2532,7 @@ document.addEventListener("keydown", (e) => {
 /* ================================================================
    10. Cari dan ganti di seluruh dokumen
    ================================================================ */
-el("gantiSemua").addEventListener("click", () => {
+el("gantiSemua").addEventListener("click", async () => {
   const cari = el("kataCari").value, ganti = el("kataGanti").value;
   if (!cari) { Bersama.pesan("kabarCari", "Isi dulu kata yang dicari.", "gagal"); return; }
   const peka = el("cocokHuruf").checked;
@@ -2565,6 +2565,9 @@ el("gantiSemua").addEventListener("click", () => {
     });
   });
   if (!jumlah) { riwayat.pop(); perbaruiTombolRiwayat(); }
+  // Gaya huruf halaman yang belum pernah dibuka belum dibaca; siapkan dulu sebelum daftar suntingan
+  // menghitung rencana penulisan ulang, supaya daftar tidak gagal digambar.
+  for (const no of halKena) await siapkanGaya(halaman[no - 1]);
   Bersama.pesan("kabarCari", jumlah
     ? jumlah + " temuan di " + barisKena + " baris pada " + halKena.size + " halaman sudah diganti. Periksa hasilnya di pratinjau, atau tekan Urungkan bila keliru."
     : "Tidak ditemukan. Pencarian hanya mencocokkan teks di dalam satu baris.", jumlah ? "beres" : "gagal");
