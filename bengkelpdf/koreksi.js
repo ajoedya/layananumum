@@ -22,6 +22,13 @@ const panggung = el("panggung");
      berwarna latar dan pengguna diberi tahu bahwa teks itu masih bisa disalin.
    - Pratinjau dibuat dari berkas hasil yang sesungguhnya, jadi yang tampak
      di layar sama dengan yang tersimpan.
+   - PDF berlapis: teks yang sama ditumpuk (bayangan, tebal palsu) dibaca
+     sebagai satu tulisan dan lapisannya ikut diganti (tandaiLapisan). Teks
+     di dalam Form XObject diurai sampai KEDALAMAN_FORM tingkat dan Form
+     induknya ikut disalin. Lapisan teks tak terlihat (mode render 3, hasil
+     OCR di atas pindaian) dibuang, tulisan di gambarnya ditutup warna latar
+     selebar dan setinggi tinta yang tampak (batasTampak), lalu teks baru
+     digambar dengan ukuran yang disesuaikan.
    ================================================================ */
 
 let bytesAsli = null, dokJs = null, dokSumber = null, namaAsli = "dokumen.pdf";
@@ -137,6 +144,7 @@ async function muat(file) {
     const rec = { no: i, items, gaya: null, ops: null, pemilik: null, baris: [], paragraf: [],
                   halX0: h.view[0], halLebar: h.view[2] - h.view[0] };
     rec.items.forEach((it) => siapkanGeometri(it));
+    tandaiLapisan(rec.items);
     rec.baris = susunBaris(items);
     susunParagraf(rec);
     const aliran = ambilAliran(halLib[i - 1].node);
@@ -189,9 +197,41 @@ function siapkanGeometri(it) {
   it.lebar = it.width || 0;
 }
 
+/* Teks yang sama digambar bertumpuk di tempat yang hampir sama (bayangan, tebal palsu,
+   atau garis tepi) dianggap satu tulisan berlapis. Lapisan yang digambar paling akhir
+   menjadi tulisan utama; lapisan lain dicatat di lapisanDari dan tidak ikut membentuk
+   baris, tetapi ikut dibuang dan digambar ulang saat tulisan utamanya disunting. */
+function tandaiLapisan(items) {
+  const keranjang = new Map();
+  items.forEach((it, j) => {
+    const str = it.str.trim();
+    if (!str) return;
+    const kunci = Math.round(it.melintang / 4);
+    for (const kk of [kunci - 1, kunci, kunci + 1]) {
+      for (const i of keranjang.get(kk) || []) {
+        const a = items[i];
+        if (a.lapisanDari != null || a.str.trim() !== str || Math.abs(a.sudut - it.sudut) > 0.03) continue;
+        const batas = 0.3 * Math.max(a.ukuran, it.ukuran);
+        if (Math.abs(a.sepanjang - it.sepanjang) > batas || Math.abs(a.melintang - it.melintang) > batas) continue;
+        if (Math.abs(a.ukuran - it.ukuran) > 0.15 * it.ukuran) continue;
+        a.lapisanDari = j;
+      }
+    }
+    if (!keranjang.has(kunci)) keranjang.set(kunci, []);
+    keranjang.get(kunci).push(j);
+  });
+  // Rantai lapisan dirujukkan langsung ke tulisan utamanya (yang paling atas).
+  items.forEach((it) => { let u = it.lapisanDari; while (u != null && items[u].lapisanDari != null) u = items[u].lapisanDari; if (u != null) it.lapisanDari = u; });
+}
+function lapisanUntuk(rec, idx) {
+  const kel = new Set(idx), hasil = [];
+  rec.items.forEach((it, i) => { if (it.lapisanDari != null && kel.has(it.lapisanDari)) hasil.push(i); });
+  return hasil;
+}
+
 // Baris dibentuk dari potongan yang searah, segaris alas, dan berdekatan.
 function susunBaris(items) {
-  const urut = items.map((it, i) => i).sort((a, b) => {
+  const urut = items.map((it, i) => i).filter((i) => items[i].lapisanDari == null).sort((a, b) => {
     const p = items[a], q = items[b];
     return (q.melintang - p.melintang) || (p.sepanjang - q.sepanjang);
   });
@@ -348,21 +388,26 @@ function ambilAliran(node) {
   }
 }
 
-/* Mencari XObject sebuah halaman menurut namanya. Form XObject diurai
-   juga supaya teks di dalamnya bisa dibuang; gambar dicatat posisinya. */
+/* Mencari XObject menurut namanya di sebuah kamus Resources. Form XObject diurai
+   juga supaya teks di dalamnya bisa dibuang; gambar dicatat posisinya. Form yang
+   punya Resources sendiri mencari XObject anaknya di sana, lalu di Resources induknya. */
 function pencariXObjek(node) {
-  let xo = null;
+  let rd = null;
   try {
     const res = node.Resources ? node.Resources() : null;
     const r = res || node.getInheritableAttribute(P.PDFName.of("Resources"));
-    const rd = r ? node.context.lookup(r) : null;
-    xo = rd && rd.lookupMaybe ? rd.lookupMaybe(P.PDFName.of("XObject"), P.PDFDict) : null;
-  } catch (e) { xo = null; }
-  return (nama) => {
-    if (!xo) return null;
+    rd = r ? node.context.lookup(r) : null;
+  } catch (e) { rd = null; }
+  return pencariDariSumberDaya(node.context, rd, null);
+}
+function pencariDariSumberDaya(ctx, rd, cadangan) {
+  let xo = null;
+  try { xo = rd && rd.lookupMaybe ? rd.lookupMaybe(P.PDFName.of("XObject"), P.PDFDict) : null; } catch (e) { xo = null; }
+  const cari = (nama) => {
+    const ref = xo ? xo.get(P.PDFName.of(nama)) : null;
+    if (!ref) return cadangan ? cadangan(nama) : null;
     try {
-      const ref = xo.get(P.PDFName.of(nama));
-      const st = ref ? node.context.lookup(ref) : null;
+      const st = ctx.lookup(ref);
       if (!(st instanceof P.PDFRawStream)) return null;
       const sub = st.dict.get(P.PDFName.of("Subtype"));
       if (sub === P.PDFName.of("Image")) {
@@ -373,9 +418,13 @@ function pencariXObjek(node) {
       if (sub !== P.PDFName.of("Form")) return null;
       const mtx = st.dict.lookupMaybe(P.PDFName.of("Matrix"), P.PDFArray);
       const matrix = mtx && mtx.size() === 6 ? mtx.asArray().map((v) => (v.asNumber ? v.asNumber() : 0)) : [1, 0, 0, 1, 0, 0];
-      return { jenis: "form", ref, st, matrix, teks: keLatin1(P.decodePDFRawStream(st).decode()) };
+      let rdAnak = null;
+      try { const r = st.dict.get(P.PDFName.of("Resources")); rdAnak = r ? ctx.lookup(r) : null; } catch (e) { rdAnak = null; }
+      return { jenis: "form", ref, st, matrix, teks: keLatin1(P.decodePDFRawStream(st).decode()),
+               cariAnak: rdAnak ? pencariDariSumberDaya(ctx, rdAnak, cari) : cari };
     } catch (e) { return null; }
   };
+  return cari;
 }
 
 function petakanOperator(t, cariX) {
@@ -383,17 +432,21 @@ function petakanOperator(t, cariX) {
   hasil.sumber = [null];   // sumber 0 = isi halaman; sumber lain = Form XObject
   hasil.gambar = [];
   const pakaiForm = new Map();
-  uraiAliran(t, [1, 0, 0, 1, 0, 0], 0, { fs: 0, tl: 0, th: 1 }, hasil, cariX, pakaiForm);
+  uraiAliran(t, [1, 0, 0, 1, 0, 0], 0, { fs: 0, tl: 0, th: 1, tr: 0 }, hasil, cariX, pakaiForm, 0);
   // Form yang dipakai lebih dari sekali di halaman ini tidak boleh diubah isinya.
-  hasil.forEach((o) => { if (o.sumber && hasil.sumber[o.sumber].kali > 1) o.bersama = true; });
+  const bersama = (k) => { for (; k > 0; k = hasil.sumber[k].induk) if (hasil.sumber[k].kali > 1) return true; return false; };
+  hasil.forEach((o) => { if (o.sumber && bersama(o.sumber)) o.bersama = true; });
   return hasil;
 }
 
-function uraiAliran(t, ctmAwal, sumber, ts, hasil, cariX, pakaiForm) {
+// Form di dalam Form diurai sampai kedalaman ini; lebih dalam lagi teksnya hanya bisa ditutup.
+const KEDALAMAN_FORM = 4;
+function uraiAliran(t, ctmAwal, sumber, ts, hasil, cariX, pakaiForm, dalamForm) {
   let i = 0; const n = t.length;
   let ctm = ctmAwal.slice(); const tumpukan = [];
   let tm = [1, 0, 0, 1, 0, 0], tlm = [1, 0, 0, 1, 0, 0];
-  let fs = ts.fs, tl = ts.tl, th = ts.th, operan = [];
+  // tr: mode render teks. 3 (tak terlihat) dan 7 (hanya kliping) dipakai lapisan teks hasil OCR di atas pindaian.
+  let fs = ts.fs, tl = ts.tl, th = ts.th, tr = ts.tr || 0, operan = [];
   const kali = (a, b) => [
     a[0]*b[0] + a[1]*b[2], a[0]*b[1] + a[1]*b[3],
     a[2]*b[0] + a[3]*b[2], a[2]*b[1] + a[3]*b[3],
@@ -404,7 +457,7 @@ function uraiAliran(t, ctmAwal, sumber, ts, hasil, cariX, pakaiForm) {
     const m = kali(tm, ctm);
     const sudut = Math.atan2(m[1], m[0]);
     hasil.push({ jenis, awal, akhir, x: m[4], y: m[5], sudut, sumber,
-                 fs, th, sx: Math.hypot(m[0], m[1]) || 1 });
+                 fs, th, tr, sx: Math.hypot(m[0], m[1]) || 1 });
   }
   while (i < n) {
     const c = t[i];
@@ -472,8 +525,9 @@ function uraiAliran(t, ctmAwal, sumber, ts, hasil, cariX, pakaiForm) {
     const kata = t.slice(awal, i);
     const ambil = (k) => { const o = operan[operan.length - k]; return o ? angka(o.nilai) : 0; };
     switch (kata) {
-      case "q": tumpukan.push(ctm.slice()); break;
-      case "Q": if (tumpukan.length) ctm = tumpukan.pop(); break;
+      case "q": tumpukan.push([ctm.slice(), tr]); break;
+      case "Q": if (tumpukan.length) [ctm, tr] = tumpukan.pop(); break;
+      case "Tr": tr = ambil(1); break;
       case "cm": { const v = operan.slice(-6).map((o) => angka(o.nilai)); if (v.length === 6) ctm = kali(v, ctm); break; }
       case "BT": tm = [1, 0, 0, 1, 0, 0]; tlm = tm.slice(); break;
       case "Tf": fs = ambil(1); break;
@@ -504,19 +558,21 @@ function uraiAliran(t, ctmAwal, sumber, ts, hasil, cariX, pakaiForm) {
       case "Do": {
         const o = operan[operan.length - 1];
         if (!o || o.jenis !== "nama" || !cariX) break;
-        if (sumber !== 0) break;          // hanya satu tingkat
         const x = cariX(o.nilai);
         if (!x) break;
         if (x.jenis === "gambar") {
+          if (sumber !== 0) break;        // gambar hanya dicatat dari isi halaman
           hasil.gambar.push({ nama: o.nilai, awal: o.awal, akhir: i, ctm: ctm.slice(), ref: x.ref,
                               lebarPx: x.lebar, tinggiPx: x.tinggi });
         } else if (x.jenis === "form") {
+          if (dalamForm >= KEDALAMAN_FORM) break;
           const kunci = String(x.ref);
           if (pakaiForm.has(kunci)) { hasil.sumber[pakaiForm.get(kunci)].kali++; break; }
           const no = hasil.sumber.length;
-          hasil.sumber.push({ nama: o.nilai, ref: x.ref, st: x.st, teks: x.teks, kali: 1 });
+          // induk: sumber tempat Form ini dipanggil (0 = isi halaman), supaya salinannya bisa dipasang balik.
+          hasil.sumber.push({ nama: o.nilai, ref: x.ref, st: x.st, teks: x.teks, kali: 1, induk: sumber, dalam: dalamForm + 1 });
           pakaiForm.set(kunci, no);
-          uraiAliran(x.teks, kali(x.matrix, ctm), no, { fs, tl, th }, hasil, null, pakaiForm);
+          uraiAliran(x.teks, kali(x.matrix, ctm), no, { fs, tl, th, tr }, hasil, x.cariAnak, pakaiForm, dalamForm + 1);
         }
         break;
       }
@@ -527,8 +583,11 @@ function uraiAliran(t, ctmAwal, sumber, ts, hasil, cariX, pakaiForm) {
 }
 
 /* Pemilik sebuah potongan adalah perintah terdekat sebelum potongan itu
-   pada garis alas dan arah yang sama. */
+   pada garis alas dan arah yang sama. Bila beberapa perintah berada di titik
+   yang sama (teks ditumpuk, misalnya tebal palsu), tiap potongan kembar
+   mendapat perintahnya sendiri sesuai urutan. */
 function petakanPemilik(items, ops) {
+  const dipakai = new Set();
   return items.map((it) => {
     let juara = null, jarak = Infinity;
     ops.forEach((o, idx) => {
@@ -537,8 +596,11 @@ function petakanPemilik(items, ops) {
       if (Math.abs(mel - it.melintang) > 0.6) return;
       const d = it.sepanjang - sep;
       if (d < -0.6) return;
-      if (d < jarak) { jarak = d; juara = idx; }
+      const seri = Math.abs(d - jarak) < 0.05;
+      if (d < jarak - 0.05 || (seri && dipakai.has(juara) && !dipakai.has(idx))) { jarak = d; juara = idx; }
     });
+    if (juara !== null) dipakai.add(juara);
+    if (juara !== null && (ops[juara].tr === 3 || ops[juara].tr === 7)) it.tersembunyi = true;
     return juara !== null && ops[juara].bersama ? null : juara;
   });
 }
@@ -593,13 +655,28 @@ async function siapkanGaya(rec) {
   const c = kanvas.getContext("2d", { willReadFrequently: true });
   c.fillStyle = "#ffffff"; c.fillRect(0, 0, kanvas.width, kanvas.height);
   await h.render({ canvasContext: c, viewport: vp }).promise;
+  // Gambar utuh halaman dibaca sekali bila ada lapisan teks tak terlihat yang perlu diukur.
+  const piksel = rec.items.some((it) => it.tersembunyi) ? c.getImageData(0, 0, kanvas.width, kanvas.height) : null;
   rec.gaya = rec.items.map((it) => {
     let fon = null;
     try { fon = h.commonObjs.get(it.fontName); } catch (e) { fon = null; }
     const g = gayaDariNama(it.fontName, isi.styles[it.fontName] && isi.styles[it.fontName].fontFamily, fon);
     if (it.ocr) { g.tebal = !!it.ocrTebal; g.keluarga = rec.ocrKeluarga || "serif"; }
     const w = cuplikWarna(c, vp, it);
-    return Object.assign(g, { ukuran: Math.round(it.ukuran * 10) / 10, warna: w.teks, latar: w.latar, garis: false });
+    const hasil = Object.assign(g, { ukuran: Math.round(it.ukuran * 10) / 10, warna: w.teks, latar: w.latar, garis: false });
+    if (it.tersembunyi && piksel) {
+      // Kotak penutup memakai warna latar gambar apa adanya (tidak dibulatkan ke putih), dan
+      // ukuran huruf baru disesuaikan dengan lebar tulisan yang tampak di gambar.
+      hasil.latar = w.latarAsli;
+      hasil.tampak = batasTampak(piksel, vp, it, w.latarAsli);
+      // Perbandingan lebar bisa meleset bila huruf lapisan OCR berbeda dari huruf di gambar, jadi
+      // diambil yang lebih kecil antara perbandingan lebar dan perbandingan tinggi huruf (tinggi
+      // huruf besar kira-kira 0,72 ukuran).
+      const rasioLebar = it.lebar > 0 ? hasil.tampak.kanan / it.lebar : 1;
+      const rasioTinggi = hasil.tampak.atas > 0 ? (hasil.tampak.atas - 0.5) / (0.72 * it.ukuran) : rasioLebar;
+      hasil.ukuran = Math.round(hasil.ukuran * Math.max(0.8, Math.min(1.6, rasioLebar, rasioTinggi)) * 10) / 10;
+    }
+    return hasil;
   });
   kanvas.width = kanvas.height = 0;
   h.cleanup();
@@ -610,6 +687,37 @@ function sudutKotak(it, panjang) {
   const a = -0.24 * it.ukuran, b = 0.92 * it.ukuran;
   const titik = (s, t) => [it.x + it.cos * s - it.sin * t, it.y + it.sin * s + it.cos * t];
   return [titik(0, a), titik(panjang, a), titik(panjang, b), titik(0, b)];
+}
+
+/* Untuk lapisan teks tak terlihat: batas tulisan di gambar pindaian di bawahnya.
+   Ke kanan, kolom demi kolom di pita baris diperiksa sampai ditemukan celah berwarna
+   latar selebar kira-kira satu huruf besar. Ke atas dan ke bawah, baris piksel diperiksa
+   sampai tidak ada tinta lagi. Hasilnya dalam satuan PDF, relatif terhadap awal dan
+   garis alas potongan. */
+function batasTampak(piksel, vp, it, latar) {
+  const W = piksel.width, H = piksel.height, data = piksel.data;
+  const tinta = (s0, t0) => {
+    const px = it.x + it.cos * s0 - it.sin * t0, py = it.y + it.sin * s0 + it.cos * t0;
+    const [vx, vy] = vp.convertToViewportPoint(px, py);
+    const x = Math.round(vx), y = Math.round(vy);
+    if (x < 0 || y < 0 || x >= W || y >= H) return false;
+    const o = (y * W + x) * 4;
+    return Math.hypot(data[o] - latar[0], data[o + 1] - latar[1], data[o + 2] - latar[2]) > 48;
+  };
+  const u = it.ukuran, langkah = 0.5;
+  const batas = Math.max(it.lebar * 2.5, u * 20), celahMaks = u * 1.3;
+  let kanan = it.lebar, kosong = 0;
+  for (let s0 = Math.max(0, it.lebar * 0.5); s0 < batas; s0 += langkah) {
+    let ada = false;
+    for (let t0 = -0.15 * u; t0 <= 0.85 * u && !ada; t0 += u / 8) ada = tinta(s0, t0);
+    if (ada) { kanan = Math.max(kanan, s0 + langkah); kosong = 0; }
+    else if ((kosong += langkah) > celahMaks) break;
+  }
+  const adaDiBaris = (t0) => { for (let s0 = 0; s0 <= kanan; s0 += 1) if (tinta(s0, t0)) return true; return false; };
+  let atas = 0.85 * u, bawah = -0.15 * u;
+  for (let t0 = atas; t0 < 2 * u && adaDiBaris(t0); t0 += langkah) atas = t0 + langkah;
+  for (let t0 = bawah; t0 > -0.8 * u && adaDiBaris(t0); t0 -= langkah) bawah = t0 - langkah;
+  return { kanan, atas, bawah };
 }
 
 function cuplikWarna(c, vp, it) {
@@ -634,7 +742,7 @@ function cuplikWarna(c, vp, it) {
   const beda = px.map((p) => [p, jarak(p)]).filter((q) => q[1] > 16).sort((q, r) => r[1] - q[1]);
   let teks = beda.length ? rata(beda.slice(0, Math.max(1, Math.ceil(beda.length * 0.35))).map((q) => q[0])) : [0, 0, 0];
   if (Math.max(...teks) < 60 && Math.max(...teks) - Math.min(...teks) < 25) teks = [0, 0, 0];
-  return { teks, latar: lumLatar > 240 ? [255, 255, 255] : latar };
+  return { teks, latar: lumLatar > 240 ? [255, 255, 255] : latar, latarAsli: latar };
 }
 
 /* ================================================================
@@ -933,6 +1041,7 @@ function sudutRencana(rn, kiriLama, kananLama, melAtas) {
 function perluasPemilik(rec, idx) {
   if (!rec.pemilik) return null;
   const pemilik = new Set();
+  idx = idx.concat(lapisanUntuk(rec, idx));
   for (const i of idx) { if (rec.pemilik[i] === null) return null; pemilik.add(rec.pemilik[i]); }
   const semua = [];
   rec.pemilik.forEach((o, i) => { if (pemilik.has(o)) semua.push(i); });
@@ -1106,16 +1215,34 @@ function gambarRuns(page, fonts, runs, x, y, sudut, laporan) {
 }
 
 function tutupKotak(page, rec, idx, panjangMin) {
-  const it0 = rec.items[idx[0]], itZ = rec.items[idx[idx.length - 1]];
-  const panjang = Math.max((itZ.sepanjang + itZ.lebar) - it0.sepanjang, panjangMin) + 1.5;
-  const ukuran = Math.max(...idx.map((i) => rec.items[i].ukuran));
-  const turun = 0.26 * ukuran;
+  // Kotak mengikuti arah baris pertama dan mencakup semua potongan beserta lapisannya.
+  const semua = idx.concat(lapisanUntuk(rec, idx));
+  const it0 = rec.items[idx[0]];
+  const sep = (it) => (it.x - it0.x) * it0.cos + (it.y - it0.y) * it0.sin;
+  const mel = (it) => -(it.x - it0.x) * it0.sin + (it.y - it0.y) * it0.cos;
+  let kiri = 0, kanan = panjangMin, bawah = Infinity, atas = -Infinity;
+  for (const i of semua) {
+    const it = rec.items[i], s0 = sep(it), m0 = mel(it);
+    const tp = rec.gaya[i] && rec.gaya[i].tampak;
+    kiri = Math.min(kiri, s0); kanan = Math.max(kanan, s0 + Math.max(it.lebar, tp ? tp.kanan : 0));
+    bawah = Math.min(bawah, m0 - 0.26 * it.ukuran, tp ? m0 + tp.bawah - 0.5 : Infinity);
+    atas = Math.max(atas, m0 + 0.96 * it.ukuran, tp ? m0 + tp.atas + 0.5 : -Infinity);
+  }
+  kiri -= 0.75; kanan += 0.75;
   const latar = rec.gaya[idx[0]].latar;
   page.drawRectangle({
-    x: it0.x - 0.75 * it0.cos + turun * it0.sin, y: it0.y - 0.75 * it0.sin - turun * it0.cos,
-    width: panjang, height: ukuran * 1.22, color: keRgb(latar),
+    x: it0.x + kiri * it0.cos - bawah * it0.sin, y: it0.y + kiri * it0.sin + bawah * it0.cos,
+    width: kanan - kiri, height: atas - bawah, color: keRgb(latar),
     rotate: P.degrees(it0.sudut * 180 / Math.PI)
   });
+}
+
+// Potongan lapisan tak terlihat (teks OCR di atas pindaian) digambar ulang tetap tak terlihat.
+function gambarRunsTakTampak(page, fonts, runs, x, y, sudut, laporan) {
+  page.pushOperators(P.pushGraphicsState(), P.setTextRenderingMode(P.TextRenderingMode.Invisible));
+  const w = gambarRuns(page, fonts, runs, x, y, sudut, laporan);
+  page.pushOperators(P.popGraphicsState());
+  return w;
 }
 
 /* Menulis ulang isi halaman dan Form XObject yang berubah. Form disalin
@@ -1150,16 +1277,32 @@ function tulisUlangAliran(page, aliran, ops, buangTeks, gantiGambar) {
   }
   const formBerubah = [...perSumber.keys()].filter((k) => k > 0);
   if (formBerubah.length) {
-    const r = page.node.Resources() || page.node.getInheritableAttribute(P.PDFName.of("Resources"));
-    const res = ctx.lookup(r).clone();
-    const xo = res.lookup(P.PDFName.of("XObject"), P.PDFDict).clone();
-    formBerubah.forEach((k) => {
+    // Form yang berubah disalin menjadi objek baru. Form induknya ikut disalin (dengan Resources
+    // yang menunjuk ke salinan anak), naik terus sampai Resources halaman.
+    const ubah = new Set();
+    formBerubah.forEach((k) => { for (let a = k; a > 0; a = ops.sumber[a].induk) ubah.add(a); });
+    const anakBaru = new Map();   // induk -> [[nama, ref baru]]
+    const pasangAnak = (rdAsal, daftar) => {
+      const rd = rdAsal ? rdAsal.clone() : ctx.obj({});
+      const asalXo = rd.lookupMaybe(P.PDFName.of("XObject"), P.PDFDict);
+      const xo = asalXo ? asalXo.clone() : ctx.obj({});
+      daftar.forEach(([nama, ref]) => xo.set(P.PDFName.of(nama), ref));
+      rd.set(P.PDFName.of("XObject"), xo);
+      return rd;
+    };
+    [...ubah].sort((a, b) => ops.sumber[b].dalam - ops.sumber[a].dalam).forEach((k) => {
       const f = ops.sumber[k];
-      const baru = hapusOperator(f.teks, perSumber.get(k));
-      xo.set(P.PDFName.of(f.nama), ctx.register(alirBaru(f.st.dict, baru)));
+      const teks = perSumber.has(k) ? hapusOperator(f.teks, perSumber.get(k)) : f.teks;
+      const st = alirBaru(f.st.dict, teks);
+      if (anakBaru.has(k)) {
+        const r = f.st.dict.get(P.PDFName.of("Resources"));
+        st.dict.set(P.PDFName.of("Resources"), pasangAnak(r ? ctx.lookup(r) : null, anakBaru.get(k)));
+      }
+      if (!anakBaru.has(f.induk)) anakBaru.set(f.induk, []);
+      anakBaru.get(f.induk).push([f.nama, ctx.register(st)]);
     });
-    res.set(P.PDFName.of("XObject"), xo);
-    page.node.set(P.PDFName.of("Resources"), res);
+    const r = page.node.Resources() || page.node.getInheritableAttribute(P.PDFName.of("Resources"));
+    page.node.set(P.PDFName.of("Resources"), pasangAnak(ctx.lookup(r), anakBaru.get(0) || []));
   }
 }
 
@@ -1233,6 +1376,9 @@ async function terapkanHalaman(page, rec, daftar, fonts, aset) {
   for (const x of rencana) {
     const { s, r } = x;
     const dx = s.dx || 0, dy = s.dy || 0;
+    // Baris dari lapisan teks tak terlihat: tulisan yang tampak ada di gambar pindaian di bawahnya,
+    // jadi gambar itu ditutup kotak berwarna latar sebelum tulisan baru digambar.
+    const takTampak = r.idx.some((i) => rec.items[i].tersembunyi);
     if (berhasil.has(x)) {
       laporan.hapus.push(s.id);
       // Potongan yang ikut terbuang tetapi tidak berubah ditulis ulang di tempatnya.
@@ -1240,7 +1386,13 @@ async function terapkanHalaman(page, rec, daftar, fonts, aset) {
       for (const i of x.luas.semua) {
         if (kel.has(i)) continue;
         const it = rec.items[i];
-        gambarRuns(page, fonts, [{ teks: it.str, g: rec.gaya[i] }], it.x, it.y, it.sudut, laporan);
+        if (it.lapisanDari != null && kel.has(it.lapisanDari)) continue;   // lapisan digambar ulang bersama tulisan utamanya
+        (it.tersembunyi ? gambarRunsTakTampak : gambarRuns)(page, fonts, [{ teks: it.str, g: rec.gaya[i] }], it.x, it.y, it.sudut, laporan);
+      }
+      if (takTampak) {
+        laporan.pindaian = (laporan.pindaian || 0) + 1;
+        if (x.rn) s.daftarBaris.forEach((k) => tutupKotak(page, rec, rec.baris[k].idx, 0));
+        else tutupKotak(page, rec, r.idx, 0);
       }
     } else {
       laporan.tutup.push(s.id);
@@ -1249,7 +1401,16 @@ async function terapkanHalaman(page, rec, daftar, fonts, aset) {
     }
     if (x.rn) { gambarRencana(page, fonts, x.rn, laporan); continue; }
     const geser = r.geser || 0;
-    gambarRuns(page, fonts, r.runs, r.it0.x + dx + r.it0.cos * geser, r.it0.y + dy + r.it0.sin * geser, r.it0.sudut, laporan);
+    const x0 = r.it0.x + dx + r.it0.cos * geser, y0 = r.it0.y + dy + r.it0.sin * geser;
+    // Lapisan (bayangan, tebal palsu) digambar lebih dulu dengan warna dan geseran masing-masing,
+    // supaya tulisan baru tetap berlapis seperti aslinya.
+    const no0 = rec.items.indexOf(r.it0);
+    for (const L of lapisanUntuk(rec, [no0])) {
+      const it = rec.items[L], warna = rec.gaya[L].warna;
+      const runsL = r.runs.map((u) => ({ teks: u.teks, g: Object.assign({}, u.g, { warna }) }));
+      gambarRuns(page, fonts, runsL, x0 + (it.x - r.it0.x), y0 + (it.y - r.it0.y), r.it0.sudut, laporan);
+    }
+    gambarRuns(page, fonts, r.runs, x0, y0, r.it0.sudut, laporan);
   }
   // Teks baru, gambar, dan bentuk digambar sesuai urutan dibuat.
   for (const s of daftar.slice().sort((a, b) => a.id - b.id)) {
@@ -1472,13 +1633,13 @@ async function susunDokumen(hanyaHalaman) {
   await siapkanTanam(perlu);
   const fonts = await muatHuruf(doc, perlu);
   const aset = { doc, peta: new Map() };
-  const laporan = { hapus: [], tutup: [], perHal: {}, buang: "" };
+  const laporan = { hapus: [], tutup: [], perHal: {}, buang: "", pindaian: 0 };
   for (const no of urutHal) {
     const daftar = suntingan.filter((s) => s.hal === no);
     if (!daftar.length) continue;
     const l = await terapkanHalaman(pages[no], halaman[no - 1], daftar, fonts, aset);
     laporan.hapus.push(...l.hapus); laporan.tutup.push(...l.tutup);
-    laporan.perHal[no] = l.potonganDibuang; laporan.buang += l.buang;
+    laporan.perHal[no] = l.potonganDibuang; laporan.buang += l.buang; laporan.pindaian += l.pindaian || 0;
   }
   const bytes = await doc.save({ useObjectStreams: !hanyaHalaman, updateFieldAppearances: false });
   return { bytes, laporan };
@@ -2394,6 +2555,12 @@ function perbaruiCatatan(s) {
     } else if (r) {
       pesan.push("Bagian yang berubah akan ditulis ulang, teks lamanya dibuang dari berkas.");
     }
+    if (r && r.idx.some((i) => rec.items[i].tersembunyi)) {
+      pesan.push("Baris ini berasal dari lapisan teks hasil pindaian. Tulisan di gambar ditutup warna latarnya, lalu teks baru digambar di atasnya.");
+    }
+    if (r && lapisanUntuk(rec, r.idx).length) {
+      pesan.push("Tulisan ini berlapis (misalnya berbayangan); lapisannya ikut diganti.");
+    }
   } else if (s.jenis === "paragraf") {
     const rec = halaman[s.hal - 1];
     const rn = rencanaParagraf(rec, s);
@@ -2713,6 +2880,7 @@ el("simpan").addEventListener("click", async () => {
     const pesan = ["Dokumen tersimpan dengan " + nyata.length + " suntingan."];
     if (L.hapus.length) pesan.push(L.hapus.length + " baris teks lamanya dibuang dari berkas.");
     if (L.tutup.length) pesan.push("<b>" + L.tutup.length + " baris teks lamanya hanya ditutup, jadi masih bisa disalin dari berkas.</b>");
+    if (L.pindaian) pesan.push(L.pindaian + " baris berasal dari lapisan teks hasil pindaian; tulisan di gambarnya ditutup warna latar lalu diganti teks baru.");
     if (mundur) pesan.push("Penghapusan dibatalkan sendiri karena membuat isi halaman berkurang, lalu dokumen disusun ulang dengan cara yang aman.");
     if (L.buang) pesan.push("Huruf " + Bersama.lolos([...new Set(L.buang)].join("")) + " dilewati karena tidak tersedia pada huruf yang dipakai.");
     if (bertandaTangan) pesan.push("Tanda tangan elektronik pada berkas asal tidak lagi sah.");
