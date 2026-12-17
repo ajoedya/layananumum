@@ -26,10 +26,9 @@ Semua berkas duduk sejajar pada lapisan paling atas *repository*. Tidak boleh ad
 | `alat-baru.js`, `alat-baru.css` | Alat bantu bersama untuk tiga perkakas di atas |
 | `sw.js`, `manifest.webmanifest` | Service worker untuk pemakaian offline dan berkas pemasangan aplikasi |
 | `gabung.html`, `pecah.html`, `susun.html`, `nomor.html` | Halaman pengalih ke `gabung-pecah.html`, supaya tautan lama tetap jalan |
-| `beta/` | Tempat uji coba tata letak; `beta/beta.js` mengarahkan menu ke halaman beta |
+| `beta/` | Bekas tempat uji coba tata letak; kini hanya mengalihkan ke beranda Olah PDF |
 | `tema.js` | Mode terang/gelap dan tema bawaan, dimuat paling awal di setiap halaman |
 | `gaya.css` | Warna, huruf, tema, dan tata letak seluruh halaman |
-| `editorial.css` | Tata letak khusus beranda |
 | `bersama.js` | Menu atas, ikon situs, alamat pendek, dan alat bantu yang dipakai semua halaman |
 | `banner-bengkel.js` | Memasang foto banner bersama dari beranda (`../banner.js`, `../konten.js`) |
 | `ornamen-kalimantan-anyaman.svg` | Ornamen di sisi kop dan beranda |

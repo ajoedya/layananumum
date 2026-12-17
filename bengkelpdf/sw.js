@@ -8,7 +8,7 @@
      ke server mana pun dan tidak disimpan di sini.
    Naikkan VERSI bila daftar AWAL berubah atau pustaka diganti, supaya simpanan lama dibuang.
    ============================================================ */
-const VERSI = "olahpdf-v2";
+const VERSI = "olahpdf-v3";
 const SIMPAN_SITUS = VERSI + "-situs";
 const SIMPAN_PUSTAKA = VERSI + "-pustaka";
 
@@ -16,7 +16,7 @@ const SIMPAN_PUSTAKA = VERSI + "-pustaka";
 const AWAL = [
   "./", "gabung-pecah", "pengubah-uk", "gambar", "word", "pdf-excel", "koreksi", "tanda-air", "penanda",
   "kompres", "rapikan-ocr", "kunci", "metadata",
-  "gaya.css", "editorial.css", "alat-baru.css", "bersama.js", "tema.js", "banner-bengkel.js", "alat-baru.js",
+  "gaya.css", "alat-baru.css", "bersama.js", "tema.js", "banner-bengkel.js", "alat-baru.js",
   "word.js", "koreksi.js", "manifest.webmanifest", "favicon.svg", "favicon-192.png",
   "../dasar.css", "../gerak.css", "../desain/inti.css", "../desain/umumin.css", "../desain/halaman.css", "../desain/rangka-rk.css", "../gerak.js", "../konten.js", "../banner.js", "../popup.css", "../popup.js",
   "pustaka/huruf/public-sans.css", "pustaka/huruf/public-sans-latin.woff2", "pustaka/huruf/public-sans-latin-ext.woff2",
