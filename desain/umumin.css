@@ -155,6 +155,30 @@
 
 .kaki { margin-top: auto; padding-top: 14px; border-top: 1px solid var(--garis); }
 
+/* ---------- Ornamen batik ceplok nitik di latar kolom isi (hanya beranda: <body data-batik="ceplok">) ----------
+   Kisi belah ketupat berisi bunga empat kelopak, dengan titik-titik (nitik) di persilangannya. Garis emas tipis,
+   paling pekat di pojok kanan atas dan kiri bawah lalu memudar ke tengah, dan berada di belakang kartu sehingga
+   tidak menutup teks. Motif yang sama tampil kecil di ujung kanan kop kartu navy. Motifnya SVG data: yang
+   diwarnai lewat mask, jadi warnanya ikut mode terang/gelap. Peramban tanpa mask tidak menampilkan ornamen. */
+[data-batik="ceplok"] { --motif-batik: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cg fill='none' stroke='%23000' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.2'%3E%3Cpath d='M20 0L40 20L20 40L0 20Z'/%3E%3Cellipse cx='20' cy='13' rx='2.6' ry='5'/%3E%3Cellipse cx='20' cy='27' rx='2.6' ry='5'/%3E%3Cellipse cx='13' cy='20' rx='5' ry='2.6'/%3E%3Cellipse cx='27' cy='20' rx='5' ry='2.6'/%3E%3C/g%3E%3Cg fill='%23000'%3E%3Ccircle cx='20' cy='20' r='1.6'/%3E%3Ccircle cx='2.83' cy='2.83' r='1'/%3E%3Ccircle cx='-2.83' cy='2.83' r='1'/%3E%3Ccircle cx='-2.83' cy='-2.83' r='1'/%3E%3Ccircle cx='2.83' cy='-2.83' r='1'/%3E%3Ccircle cx='42.83' cy='2.83' r='1'/%3E%3Ccircle cx='37.17' cy='2.83' r='1'/%3E%3Ccircle cx='37.17' cy='-2.83' r='1'/%3E%3Ccircle cx='42.83' cy='-2.83' r='1'/%3E%3Ccircle cx='2.83' cy='42.83' r='1'/%3E%3Ccircle cx='-2.83' cy='42.83' r='1'/%3E%3Ccircle cx='-2.83' cy='37.17' r='1'/%3E%3Ccircle cx='2.83' cy='37.17' r='1'/%3E%3Ccircle cx='42.83' cy='42.83' r='1'/%3E%3Ccircle cx='37.17' cy='42.83' r='1'/%3E%3Ccircle cx='37.17' cy='37.17' r='1'/%3E%3Ccircle cx='42.83' cy='37.17' r='1'/%3E%3Ccircle cx='10' cy='10' r='.8'/%3E%3Ccircle cx='30' cy='10' r='.8'/%3E%3Ccircle cx='10' cy='30' r='.8'/%3E%3Ccircle cx='30' cy='30' r='.8'/%3E%3C/g%3E%3C/svg%3E"); }
+@supports (mask-image: none) or (-webkit-mask-image: none) {
+  [data-batik] .kanan { position: relative; isolation: isolate; }
+  [data-batik] .kanan::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: var(--emas); opacity: .5;
+    -webkit-mask-image: var(--motif-batik), radial-gradient(70% 55% at 100% 0%, #000 0%, rgba(0, 0, 0, .55) 40%, transparent 100%), radial-gradient(55% 40% at 0% 100%, rgba(0, 0, 0, .7) 0%, transparent 100%);
+    -webkit-mask-size: 40px 40px, 100% 100%, 100% 100%; -webkit-mask-repeat: repeat, no-repeat, no-repeat;
+    -webkit-mask-composite: source-in, source-over;
+    mask-image: var(--motif-batik), radial-gradient(70% 55% at 100% 0%, #000 0%, rgba(0, 0, 0, .55) 40%, transparent 100%), radial-gradient(55% 40% at 0% 100%, rgba(0, 0, 0, .7) 0%, transparent 100%);
+    mask-size: 40px 40px, 100% 100%, 100% 100%; mask-repeat: repeat, no-repeat, no-repeat;
+    mask-composite: intersect, add; }
+  :root[data-mode="gelap"] [data-batik] .kanan::before { opacity: .3; }
+  [data-batik] .papan .kelompok-judul { position: relative; isolation: isolate; }
+  [data-batik] .papan .kelompok-judul::after { content: ""; position: absolute; top: 0; right: 0; bottom: 0; width: 45%; z-index: -1; pointer-events: none;
+    background: var(--emas-terang); opacity: .22;
+    -webkit-mask-image: var(--motif-batik), linear-gradient(to left, #000, transparent); -webkit-mask-size: 26px 26px, 100% 100%; -webkit-mask-repeat: repeat, no-repeat; -webkit-mask-composite: source-in;
+    mask-image: var(--motif-batik), linear-gradient(to left, #000, transparent); mask-size: 26px 26px, 100% 100%; mask-repeat: repeat, no-repeat; mask-composite: intersect; }
+}
+
 /* ---------- Layar sempit: panel menjadi kop, pengumuman pindah ke bawah daftar layanan ---------- */
 @media (max-width: 860px) {
   .rangka { grid-template-columns: minmax(0, 1fr); }
