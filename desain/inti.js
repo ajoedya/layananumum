@@ -206,10 +206,17 @@
     if (!d.length) d = pilih(gelap ? b.siang : b.malam);
     // Tinggi foto dari tab Banner admin; layar sempit tetap memakai tinggi kop di umumin.css.
     document.documentElement.style.setProperty("--foto-panel", K.tinggiFoto(b.tinggi2027));
-    semua("[data-banner]").forEach(function (n) {
-      if (!d.length) { n.style.backgroundImage = "none"; return; }
+    var x = null;
+    if (d.length) {
       var jeda = Math.max(1, Number(b.menit) || 360) * 60000, kini = new Date();
-      var x = d[Math.floor((kini.getTime() - kini.getTimezoneOffset() * 60000) / jeda) % d.length];
+      x = d[Math.floor((kini.getTime() - kini.getTimezoneOffset() * 60000) / jeda) % d.length];
+    }
+    // Nama adegan banner (tepian, balang, kampung) di <body data-adegan>, dipakai siluet kaki beranda supaya
+    // gambarnya sama dengan foto yang tampil. Banner lain yang dipasang dari admin tidak bernama (siluet umum).
+    var adegan = x && /(?:^|\/)banner-([a-z]+)-(?:pagi|malam)\.(?:jpg|webp)$/.exec(String(x.berkas));
+    document.body.setAttribute("data-adegan", adegan ? adegan[1] : "");
+    semua("[data-banner]").forEach(function (n) {
+      if (!x) { n.style.backgroundImage = "none"; return; }
       n.style.backgroundImage = 'url("' + K.bannerRingan(dariAkar(K.alamatAman(x.berkas))).replace(/"/g, "%22") + '")';
       n.style.backgroundPosition = (Number(x.posisi) || 50) + "% center";
       n.setAttribute("role", "img");
