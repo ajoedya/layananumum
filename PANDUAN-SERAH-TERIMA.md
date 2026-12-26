@@ -53,6 +53,7 @@ Aksen Natal di beranda tampil dan hilang sendiri (1 Desember sampai 6 Januari), 
 
 ### Setiap tahun
 
+- Begitu SKB 3 Menteri tentang libur nasional tahun berikutnya terbit (biasanya September sampai Desember), tambahkan satu baris tanggalnya di `RESMI` pada `kalender-acara.js`. Tanpa baris itu tema acara beranda tetap berganti, tetapi tanggal hari besar keagamaan hanya perkiraan dan bisa meleset sehari.
 - Perpanjang domain `umumin.id` sebelum masa aktifnya habis.
 - Pastikan akun pemilik deployment Apps Script masih aktif.
 

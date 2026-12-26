@@ -80,6 +80,8 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round
 /* ---------- Kaki ---------- */
 .kaki { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 20px; font-size: calc(14px * var(--s-kaki, 1)); color: var(--tinta-lembut); }
 .kredit { font-weight: 600; white-space: nowrap; }
+/* Ikon hati di kredit kaki, sama dengan kaki Realisasi dan perkakas Olah PDF. */
+.kredit-hati { width: 14px; height: 14px; vertical-align: -2px; fill: #c8423b; stroke: none; }
 
 @media (max-width: 600px) { .bilah-pratinjau .ke-beranda { margin-left: 0; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }

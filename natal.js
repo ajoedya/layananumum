@@ -30,6 +30,7 @@
     }
     function ukur() {
       var rasio = Math.min(2, window.devicePixelRatio || 1);
+      kanvas.style.height = "0";   // tinggi lama jangan ikut terukur, supaya foto panel tidak tergeser
       L = w.clientWidth; T = Math.max(w.clientHeight, w.scrollHeight);
       kanvas.style.height = T + "px";
       kanvas.width = Math.round(L * rasio); kanvas.height = Math.round(T * rasio);
@@ -157,7 +158,9 @@
   function musimNatal(d) { var b = d.getMonth(); return b === 11 || (b === 0 && d.getDate() <= 6); }
   function mulaiOtomatis() {
     var paksa = /[?&]natal=([01])/.exec(location.search);
-    pasang(paksa ? paksa[1] === "1" : musimNatal(new Date()));
+    // Tema acara menentukan apakah hari ini giliran Natal (misalnya bukan saat Isra Mikraj atau Tahun Baru).
+    var acara = window.TemaAcara && TemaAcara.kini();
+    pasang(paksa ? paksa[1] === "1" : window.TemaAcara ? !!acara && acara.tema === "natal" : musimNatal(new Date()));
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mulaiOtomatis); else mulaiOtomatis();
 
