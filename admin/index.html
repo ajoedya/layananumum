@@ -451,7 +451,7 @@ table.target td:first-child, table.target th:first-child { text-align: left; }
     keadaan.kunci = $("kunciAdmin").value;
     tombol.disabled = true; tombol.textContent = "Memeriksa...";
     $("pesanMasuk").hidden = true;
-    kirim({ aksi: "cek" }).then(function (h) {
+    kirim({ aksi: "cek", penyunting: keadaan.nama }).then(function (h) {
       tombol.disabled = false; tombol.textContent = "Masuk";
       if (!h.ok) { $("pesanMasuk").textContent = h.pesan || "Gagal masuk."; $("pesanMasuk").hidden = false; return; }
       keadaan.peran = h.peran || "admin";
