@@ -15,14 +15,20 @@
      **tebal**  → tebal
      _miring_   → miring (untuk istilah asing)
    ============================================================ */
-/* Sumber data Monitoring E-Perjadin dan daftar ST di Prognosa: satu tab per tahun anggaran, masing-masing
-   diterbitkan sebagai CSV (Publish to web). Tahun terbaru ditaruh paling atas; halaman Perjadin membukanya lebih dulu
-   dan tahun lain bisa dipilih lewat saringan tahun, sedangkan Prognosa mengambil ST belum dibayar dari semua tahun.
-   Untuk tahun anggaran baru: buat tab baru, terbitkan sebagai CSV, lalu tambahkan satu baris di paling atas daftar ini.
+/* Sumber data Monitoring E-Perjadin dan daftar ST di Prognosa: satu tab per tahun anggaran di spreadsheet
+   Monitoring E-Perjadin, yang diterbitkan utuh sebagai CSV (Publish to web, "Seluruh dokumen"), sehingga tiap tab
+   dibaca lewat gid-nya. Tahun terbaru ditaruh paling atas: halaman Perjadin membukanya lebih dulu dan tahun lain
+   bisa dipilih lewat saringan tahun, sedangkan Prognosa mengambil ST belum dibayar dari semua tahun.
+   Untuk tahun anggaran baru: duplikat tab tahun terakhir dengan nama "E-Perjadin v2 <tahun>", kosongkan barisnya,
+   lalu tambahkan satu baris { tahun, gid } di paling atas daftar ini (gid = angka setelah "gid=" di alamat tab).
    Tautan ini hanya dibaca halaman, tidak pernah ditampilkan sebagai tautan di situs. */
+window.TERBIT_PERJADIN = "https://docs.google.com/spreadsheets/d/e/2PACX-1vT7jvGq4u-PBVeEj5rCZrEnPVSfexxR8dypEBulFs80iZI-ODhj0JPDPJrfWW5PxlYkdtva-ehkKcyt/pub";
 window.SUMBER_CSV_PERJADIN_TAHUN = [
-  { tahun: 2026, csv: "https://docs.google.com/spreadsheets/d/e/2PACX-1vT7jvGq4u-PBVeEj5rCZrEnPVSfexxR8dypEBulFs80iZI-ODhj0JPDPJrfWW5PxlYkdtva-ehkKcyt/pub?gid=734508134&single=true&output=csv" }
-];
+  { tahun: 2027, gid: 1322727962 },    // tab "E-Perjadin v2 2027"
+  { tahun: 2026, gid: 734508134 }      // tab "E-Perjadin v2"
+].map(function (x) {
+  return { tahun: x.tahun, csv: x.csv || window.TERBIT_PERJADIN + "?gid=" + x.gid + "&single=true&output=csv" };
+});
 window.SUMBER_CSV_PERJADIN = window.SUMBER_CSV_PERJADIN_TAHUN[0].csv;   // tahun terbaru, untuk kode lama
 
 window.ALAMAT_SKRIP = "https://script.google.com/macros/s/AKfycbz-jSdem8YddXJkAImPtBItSmyDafm8FSTmAZSuH0ixwV4pfQTLBko6pWAmCmK1SPtM/exec";

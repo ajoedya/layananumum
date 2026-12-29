@@ -1,6 +1,8 @@
 /**
- * Mengisi kolom "Tautan Bukti" di tab E-Perjadin v2 dengan alamat berkas dari chip
- * di kolom "Keterangan/Bukti Bayar", supaya situs Monitoring E-Perjadin bisa menampilkan tombol unduh.
+ * Mengisi kolom "Tautan Bukti" di setiap tab E-Perjadin (satu tab per tahun anggaran) dengan alamat berkas
+ * dari chip di kolom "Keterangan/Bukti Bayar", supaya situs Monitoring E-Perjadin bisa menampilkan tombol unduh.
+ * Tab yang diurus adalah semua tab yang namanya diawali AWALAN_TAB, jadi tab tahun baru ("E-Perjadin v2 2028" dan
+ * seterusnya) ikut terurus tanpa mengubah skrip ini.
  *
  * Cara pasang (cukup sekali):
  * 1. Di Google Sheets, buka Ekstensi > Apps Script.
@@ -11,20 +13,24 @@
  *    Kolom "Tautan Bukti" langsung terisi, lalu terisi ulang otomatis tiap 5 menit dan setiap ada perubahan.
  */
 
-var ID_TAB = 734508134;                 // gid tab E-Perjadin v2
+var AWALAN_TAB = "E-Perjadin";          // tab yang namanya diawali teks ini diurus skrip
 var JUDUL_BUKTI = "bukti bayar";        // kata pada judul kolom chip bukti bayar
 var JUDUL_TAUTAN = "Tautan Bukti";      // judul kolom yang dibaca situs
 
 function isiTautanBukti() {
-  var tab = SpreadsheetApp.getActive().getSheets().filter(function (s) { return s.getSheetId() === ID_TAB; })[0];
-  if (!tab) throw new Error("Tab dengan gid " + ID_TAB + " tidak ditemukan");
+  var daftar = SpreadsheetApp.getActive().getSheets().filter(function (s) { return s.getName().indexOf(AWALAN_TAB) === 0; });
+  if (!daftar.length) throw new Error('Tidak ada tab yang namanya diawali "' + AWALAN_TAB + '"');
+  daftar.forEach(isiTab);
+}
+
+function isiTab(tab) {
 
   var lebar = tab.getLastColumn();
   var judul = tab.getRange(1, 1, 1, lebar).getValues()[0].map(function (j) {
     return String(j).replace(/\s+/g, " ").trim().toLowerCase();
   });
   var kolBukti = judul.findIndex(function (j) { return j.indexOf(JUDUL_BUKTI) !== -1; }) + 1;
-  if (!kolBukti) throw new Error('Kolom berjudul "' + JUDUL_BUKTI + '" tidak ditemukan');
+  if (!kolBukti) { console.warn('Tab "' + tab.getName() + '": kolom berjudul "' + JUDUL_BUKTI + '" tidak ditemukan, dilewati'); return; }
 
   var kolTautan = judul.indexOf(JUDUL_TAUTAN.toLowerCase()) + 1;
   if (!kolTautan) {
