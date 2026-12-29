@@ -614,14 +614,25 @@ td.minus { color: var(--merah); font-weight: 700; }
     return baris;
   }
   function muatSt() {
-    fetch(URL_CSV, { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error(); return r.text(); }).then(function (teks) {
-      var b = bacaCSV(teks), judul = (b[0] || []).map(function (j) { return j.replace(/\s+/g, " ").trim().toLowerCase(); });
-      function kol(kata) { for (var i = 0; i < judul.length; i++) if (judul[i].indexOf(kata) >= 0) return i; return -1; }
-      var iK = kol("kelompok"), iSt = kol("surat tugas"), iTgl = kol("tanggal"), iTahap = kol("tahap");
-      s.st = b.slice(1).filter(function (r) { return r[iSt] && String(r[iTahap] || "").trim().toLowerCase() !== "sudah dibayar"; }).map(function (r) {
-        return { unit: PETA_KELOMPOK[String(r[iK] || "").trim().toLowerCase()] || "", st: String(r[iSt]).trim(),
-                 tanggal: String(r[iTgl] || "").replace(/\s+/g, " ").trim(), tahap: String(r[iTahap] || "").trim() || "Belum ada status" };
-      });
+    // ST belum dibayar diambil dari semua tab tahun di konten.js, supaya tunggakan tahun lalu tidak terlewat.
+    var sumber = (window.SUMBER_CSV_PERJADIN_TAHUN && window.SUMBER_CSV_PERJADIN_TAHUN.length) ? window.SUMBER_CSV_PERJADIN_TAHUN : [{ tahun: "", csv: URL_CSV }];
+    var terbaru = String(sumber[0].tahun || "");
+    Promise.all(sumber.map(function (sb) {
+      return fetch(sb.csv, { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error(); return r.text(); }).then(function (teks) {
+        var b = bacaCSV(teks), judul = (b[0] || []).map(function (j) { return j.replace(/\s+/g, " ").trim().toLowerCase(); });
+        function kol(kata) { for (var i = 0; i < judul.length; i++) if (judul[i].indexOf(kata) >= 0) return i; return -1; }
+        var iK = kol("kelompok"), iSt = kol("surat tugas"), iTgl = kol("tanggal"), iTahap = kol("tahap");
+        var tahun = String(sb.tahun || "");
+        return b.slice(1).filter(function (r) { return r[iSt] && String(r[iTahap] || "").trim().toLowerCase() !== "sudah dibayar"; }).map(function (r) {
+          var tgl = String(r[iTgl] || "").replace(/\s+/g, " ").trim();
+          return { unit: PETA_KELOMPOK[String(r[iK] || "").trim().toLowerCase()] || "", st: String(r[iSt]).trim(),
+                   tanggal: (tahun && tahun !== terbaru ? "TA " + tahun + (tgl ? ", " : "") : "") + tgl,
+                   tahap: String(r[iTahap] || "").trim() || "Belum ada status" };
+        });
+      }).catch(function () { return null; });
+    })).then(function (hasil) {
+      if (hasil.every(function (h) { return h === null; })) throw new Error();
+      s.st = [].concat.apply([], hasil.filter(Boolean));
       gambarSt();
     }).catch(function () { s.stGalat = true; gambarSt(); });
   }

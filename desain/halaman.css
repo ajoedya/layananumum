@@ -29,6 +29,9 @@
 :root[data-mode="gelap"] .segmen button[aria-pressed="true"], :root[data-mode="gelap"] .segmen button[aria-selected="true"] { background: var(--emas-terang); border-color: var(--emas-terang); color: #0f3554; }
 .segmen b { min-width: 24px; padding: 0 6px; border-radius: 6px; font-size: 13px; text-align: center; background: var(--emas-muda); color: var(--emas-teks); }
 .segmen button[aria-pressed="true"] b, .segmen button[aria-selected="true"] b { background: rgba(255, 255, 255, .2); color: inherit; }
+/* Tanda di tombol tahun lama yang masih punya ST belum dibayar (saringan tahun Monitoring E-Perjadin). */
+.segmen .tahun-sisa { padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; color: #a3302a; background: #fdeceb; border: 1px solid #f2c3bf; }
+:root[data-mode="gelap"] .segmen .tahun-sisa { color: #f2a89d; background: #3a1915; border-color: #6a3229; }
 
 /* ---------- Lencana status (teks dan ikon, bukan warna saja) ---------- */
 .lencana { display: inline-flex; align-items: center; gap: 6px; width: fit-content; padding: 3px 10px; border-radius: 8px; font-size: 13px; font-weight: 700; border: 1px solid; }

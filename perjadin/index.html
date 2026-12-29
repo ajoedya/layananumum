@@ -79,6 +79,7 @@
       </div>
       <p class="sr-only" id="jumlahHasil" aria-live="polite"></p>
       <div class="pj-saring">
+        <div class="segmen" id="menuTahun" role="group" aria-label="Saring menurut tahun anggaran" hidden></div>
         <div class="segmen" id="menuKelompok" role="group" aria-label="Saring menurut seksi">
           <button type="button" data-kelompok="" aria-pressed="true">Semua seksi <b id="jumlahSemua">0</b></button>
         </div>
@@ -136,6 +137,10 @@
      MENIT_MUAT_ULANG menentukan seberapa sering halaman yang dibiarkan terbuka mengambil data baru.
      ============================================================ */
   var URL_CSV = window.SUMBER_CSV_PERJADIN;
+  // Satu tab per tahun anggaran (konten.js), tahun terbaru paling atas. Semua tab dimuat sekaligus.
+  var SUMBER = (window.SUMBER_CSV_PERJADIN_TAHUN && window.SUMBER_CSV_PERJADIN_TAHUN.length)
+    ? window.SUMBER_CSV_PERJADIN_TAHUN.map(function (x) { return { tahun: String(x.tahun || ""), csv: x.csv }; })
+    : [{ tahun: "", csv: URL_CSV }];
   var MENIT_MUAT_ULANG = 5;
 
   /* Pengelompokan status. Kunci berupa teks status di lembar kerja (huruf kecil). Status yang tidak dikenal masuk "proses". */
@@ -272,7 +277,9 @@
 
   /* ---------- Tampilan ---------- */
   var semuaData = [];
-  var saringan = { kelompok: "", golongan: "", kata: "" };
+  // tahun: tahun anggaran yang dilihat, "" berarti semua tahun. Awalnya tahun terbaru.
+  var saringan = { tahun: SUMBER[0].tahun, kelompok: "", golongan: "", kata: "" };
+  function dataTahun() { return saringan.tahun ? semuaData.filter(function (d) { return d.tahun === saringan.tahun; }) : semuaData; }
 
   /* ---------- Urutan daftar ----------
      Klik judul kolom untuk mengurutkan, klik lagi untuk membalik arah.
@@ -331,11 +338,41 @@
     return kata.split(/\s+/).every(function (k) { return teks.indexOf(k) !== -1; });
   }
 
+  /* Saringan tahun anggaran. Tahun yang lebih lama memberi tanda bila masih ada ST belum dibayar,
+     supaya tunggakan tahun lalu tidak terlewat. Hanya tampil bila ada lebih dari satu tahun. */
+  var elMenuTahun = document.getElementById("menuTahun");
+  function gambarTahun() {
+    elMenuTahun.textContent = "";
+    var tahunAda = SUMBER.map(function (x) { return x.tahun; }).filter(function (t) { return t && semuaData.some(function (d) { return d.tahun === t; }); });
+    elMenuTahun.hidden = tahunAda.length < 2;
+    if (elMenuTahun.hidden) { saringan.tahun = tahunAda[0] || ""; return; }
+    if (saringan.tahun && tahunAda.indexOf(saringan.tahun) === -1) saringan.tahun = tahunAda[0];
+    tahunAda.concat([""]).forEach(function (t, k) {
+      var isi = t ? semuaData.filter(function (d) { return d.tahun === t; }) : semuaData;
+      var tombol = buat("button");
+      tombol.type = "button";
+      tombol.dataset.tahun = t;
+      tombol.setAttribute("aria-pressed", String(saringan.tahun === t));
+      tombol.appendChild(document.createTextNode((t ? "TA " + t : "Semua tahun") + " "));
+      tombol.appendChild(buat("b", "", isi.length));
+      var sisa = isi.filter(function (d) { return d.golongan !== "dibayar"; }).length;
+      if (t && k > 0 && sisa) tombol.appendChild(buat("span", "tahun-sisa", sisa + " belum dibayar"));
+      elMenuTahun.appendChild(tombol);
+    });
+  }
+  elMenuTahun.addEventListener("click", function (e) {
+    var t = e.target.closest("button[data-tahun]");
+    if (!t) return;
+    saringan.tahun = t.dataset.tahun;
+    gambarTahun(); gambarMenu(); gambar();
+    elHasil.scrollTop = 0;
+  });
+
   function gambarMenu() {
-    var hitung = {};
-    semuaData.forEach(function (d) { hitung[d.kelompok] = (hitung[d.kelompok] || 0) + 1; });
+    var hitung = {}, data = dataTahun();
+    data.forEach(function (d) { hitung[d.kelompok] = (hitung[d.kelompok] || 0) + 1; });
     Array.prototype.slice.call(elMenu.querySelectorAll("button[data-kelompok]:not([data-kelompok=''])")).forEach(function (b) { b.remove(); });
-    document.getElementById("jumlahSemua").textContent = semuaData.length;
+    document.getElementById("jumlahSemua").textContent = data.length;
     Object.keys(hitung).sort(function (a, b) { return a.localeCompare(b, "id"); }).forEach(function (nama) {
       var t = buat("button");
       t.type = "button";
@@ -390,7 +427,7 @@
     var kiri = buat("div", "st-kiri");
     var h = buat("h3", "st-nomor", nomor); h.title = d.st;
     kiri.appendChild(h);
-    kiri.appendChild(buat("span", "st-tanggal", d.tanggal || "Tanggal belum diisi"));
+    kiri.appendChild(buat("span", "st-tanggal", (!saringan.tahun && d.tahun ? "TA " + d.tahun + " · " : "") + (d.tanggal || "Tanggal belum diisi")));
     li.appendChild(kiri);
 
     var tengah = buat("div", "st-tengah");
@@ -439,7 +476,8 @@
 
   function gambar() {
     var kata = saringan.kata.toLowerCase();
-    var dasar = semuaData.filter(function (d) { return (!saringan.kelompok || d.kelompok === saringan.kelompok) && cocokKata(d, kata); });
+    var data = dataTahun();
+    var dasar = data.filter(function (d) { return (!saringan.kelompok || d.kelompok === saringan.kelompok) && cocokKata(d, kata); });
     gambarRingkas(dasar);
     var tampil = dasar.filter(function (d) { return !saringan.golongan || d.golongan === saringan.golongan; });
 
@@ -460,7 +498,12 @@
       elHasil.appendChild(sec);
     });
     elKosong.hidden = tampil.length > 0 || !semuaData.length;
-    elStatusCari.textContent = !semuaData.length ? "" : tampil.length === semuaData.length ? semuaData.length + " surat tugas" : tampil.length + " dari " + semuaData.length + " surat tugas";
+    // Pencarian yang kosong di tahun terpilih diberi tahu bila ada hasilnya di tahun lain.
+    var diLain = !tampil.length && kata && saringan.tahun ? semuaData.filter(function (d) { return d.tahun !== saringan.tahun && cocokKata(d, kata); }).length : 0;
+    elKosong.textContent = diLain
+      ? "Tidak ada di TA " + saringan.tahun + ", tetapi ada " + diLain + " surat tugas yang cocok di tahun lain. Pilih Semua tahun untuk melihatnya."
+      : "Tidak ada surat tugas yang cocok. Hapus saringan atau ganti kata pencarian.";
+    elStatusCari.textContent = !data.length ? "" : tampil.length === data.length ? data.length + " surat tugas" : tampil.length + " dari " + data.length + " surat tugas";
     umumkanJumlah(tampil.length);
   }
 
@@ -485,17 +528,29 @@
     sedangMuat = true;
     tombolMuat.disabled = true;
     tombolMuat.textContent = "Memuat...";
-    // Parameter t mencegah peramban memakai salinan lama dari tembolok (cache).
-    fetch(URL_CSV + (URL_CSV.indexOf("?") === -1 ? "?" : "&") + "t=" + Date.now(), { cache: "no-store" })
-      .then(function (res) { if (!res.ok) throw new Error("HTTP " + res.status); return res.text(); })
-      .then(function (teks) {
-        if (/^\s*</.test(teks)) throw new Error("Tautan tidak menghasilkan CSV");
-        semuaData = olahData(bacaCSV(teks));
+    // Semua tab tahun dimuat sekaligus. Parameter t mencegah peramban memakai salinan lama dari tembolok (cache).
+    // Tab yang gagal dimuat dilewati; galat hanya dilempar bila semua tab gagal.
+    Promise.all(SUMBER.map(function (sb) {
+      return fetch(sb.csv + (sb.csv.indexOf("?") === -1 ? "?" : "&") + "t=" + Date.now(), { cache: "no-store" })
+        .then(function (res) { if (!res.ok) throw new Error("HTTP " + res.status); return res.text(); })
+        .then(function (teks) {
+          if (/^\s*</.test(teks)) throw new Error("Tautan tidak menghasilkan CSV");
+          return { sb: sb, data: olahData(bacaCSV(teks)).map(function (d) { d.tahun = sb.tahun; return d; }) };
+        })
+        .catch(function (e) { return { sb: sb, galat: e }; });
+    }))
+      .then(function (hasil) {
+        var gagal = hasil.filter(function (h) { return h.galat; });
+        if (gagal.length === hasil.length) throw gagal[0].galat;
+        if (gagal.length && window.console) console.warn("Perjadin: sebagian tab gagal dimuat.", gagal);
+        semuaData = [].concat.apply([], hasil.filter(function (h) { return h.data; }).map(function (h) { return h.data; }));
         elRingkas.hidden = false;
+        gambarTahun();
         gambarMenu();
         gambar();
         elKeadaan.className = "keadaan";
-        elKeadaan.textContent = "Data dimuat pukul " + jam(new Date()) + " dan diperbarui otomatis tiap " + MENIT_MUAT_ULANG + " menit.";
+        elKeadaan.textContent = "Data dimuat pukul " + jam(new Date()) + " dan diperbarui otomatis tiap " + MENIT_MUAT_ULANG + " menit." +
+          (gagal.length ? " Data " + gagal.map(function (h) { return h.sb.tahun ? "TA " + h.sb.tahun : "satu tab"; }).join(" dan ") + " belum bisa dimuat." : "");
       })
       .catch(function (e) {
         elKeadaan.className = "keadaan galat";

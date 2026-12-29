@@ -14,7 +14,7 @@ Repo ini terbuka untuk umum. **Jangan menulis kunci, kata sandi, alamat spreadsh
 | Spreadsheet Monitoring E-Perjadin beserta `TautanBukti.gs` | Data status pembayaran surat tugas. Tab E-Perjadin diterbitkan sebagai CSV (Publish to web) | Halaman Perjadin kosong dan daftar ST di Prognosa tidak muncul |
 | Olah PDF (`bengkelpdf/`) | Seluruhnya berjalan di peramban, tanpa server | Tidak bergantung pada akun mana pun selain repo |
 
-Alamat Apps Script (`ALAMAT_SKRIP`) dan alamat CSV Perjadin (`SUMBER_CSV_PERJADIN`) ada di `konten.js`. Hanya dua baris itu yang perlu diganti bila server atau sumber datanya pindah.
+Alamat Apps Script (`ALAMAT_SKRIP`) dan daftar alamat CSV Perjadin per tahun (`SUMBER_CSV_PERJADIN_TAHUN`) ada di `konten.js`. Hanya bagian itu yang perlu diganti bila server atau sumber datanya pindah.
 
 ## 2. Akses yang harus diserahkan
 
@@ -45,7 +45,7 @@ Buka dasbor admin > **Tahun baru**. Mulai 1 Desember dasbor menampilkan penginga
 2. Periksa target dan ambang penyerapan sesuai ketentuan Ditjen Perbendaharaan TA baru, di Monev anggaran > Target.
 3. Arsipkan prognosa TA lalu dengan tombol di modul Tahun baru, setelah pengajuan TUP TA lalu selesai. Tombolnya baru aktif mulai 1 Januari. Tab prognosa diberi akhiran tahun di spreadsheet; tidak ada yang dihapus.
 4. Atur prognosa TA baru (batas pengisian, batas kegiatan, saldo UP), lalu buka pengisian untuk seksi.
-5. Periksa sumber data Monitoring E-Perjadin. Bila TA baru memakai tab atau spreadsheet lain: terbitkan tab itu sebagai CSV, ganti `SUMBER_CSV_PERJADIN` di `konten.js`, lalu pasang `TautanBukti.gs` dan sesuaikan `ID_TAB` dengan gid tab baru.
+5. Siapkan tab Monitoring E-Perjadin untuk TA baru: duplikat tab tahun lalu (judul kolom jangan diubah), kosongkan barisnya, terbitkan sebagai CSV, lalu tambahkan satu baris di paling atas `SUMBER_CSV_PERJADIN_TAHUN` di `konten.js`. Tab tahun lalu tetap tampil lewat saringan tahun di halaman Perjadin, dan ST yang belum dibayar tetap masuk daftar Prognosa. Sesuaikan `ID_TAB` di `TautanBukti.gs` dengan gid tab baru.
 6. Tinjau isi beranda yang menyebut tahun lalu. Modul Tahun baru mendaftar informasi, tautan, dan pop up yang masih tayang dan menyebut tahun sebelumnya, dengan tombol Sunting untuk masing-masing.
 7. Periksa akun, domain, dan kunci (bagian 2).
 

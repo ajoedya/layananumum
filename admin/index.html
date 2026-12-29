@@ -2317,7 +2317,7 @@ table.target td:first-child, table.target th:first-child { text-align: left; }
         isi: "Setel tanggal batas pengisian, batas kegiatan, dan saldo UP baru di kotak Pengajuan TUP pada Monev anggaran sebelum membuka pengisian untuk seksi.",
         tombol: ["Buka Monev anggaran", function () { pilihModul("monev"); }], lewati: !tup },
       { id: "perjadin", judul: "Periksa sumber data Monitoring E-Perjadin",
-        isi: "Halaman Perjadin dan daftar ST di Prognosa membaca CSV tab E-Perjadin yang diterbitkan (Publish to web). Bila TA " + ta + " memakai tab atau spreadsheet baru, terbitkan tab itu sebagai CSV, lalu ganti SUMBER_CSV_PERJADIN di konten.js. Pasang juga apps-script/TautanBukti.gs di spreadsheet itu dan sesuaikan ID_TAB dengan gid tab barunya." },
+        isi: "Halaman Perjadin dan daftar ST di Prognosa membaca CSV tab E-Perjadin yang diterbitkan (Publish to web), satu tab per tahun anggaran. Untuk TA " + ta + ": duplikat tab tahun lalu (judul kolom tetap), kosongkan barisnya, terbitkan sebagai CSV, lalu tambahkan satu baris di paling atas SUMBER_CSV_PERJADIN_TAHUN di konten.js. Tab tahun lalu tetap bisa dilihat lewat saringan tahun, dan ST yang belum dibayar tetap masuk daftar Prognosa. Sesuaikan juga ID_TAB di apps-script/TautanBukti.gs dengan gid tab baru." },
       { id: "isi", judul: "Tinjau isi beranda yang menyebut tahun lalu",
         isi: usang.length ? "Isi berikut masih tayang dan menyebut tahun sebelum " + ta + ". Perbarui teksnya, beri tanggal tayang sampai, atau sembunyikan." : "Tidak ada informasi, tautan, atau pop up tayang yang menyebut tahun sebelum " + ta + ".",
         otomatis: true, beres: !usang.length, usang: usang },
